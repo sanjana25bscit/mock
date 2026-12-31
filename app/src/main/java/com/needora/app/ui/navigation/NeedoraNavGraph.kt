@@ -323,6 +323,9 @@ fun NeedoraApp(
                     onToggleDarkTheme = viewModel::toggleDarkTheme,
                     onReplayOnboarding = onReplayOnboarding,
                     onResetSavedProgress = onResetSavedProgress,
+                    onUpdateProfileDetails = viewModel::updateProfileDetails,
+                    onOpenActivitiesClick = { navigateTab(NeedoraRoute.Activities) },
+                    onOpenChecklistClick = { navController.navigate(NeedoraRoute.Checklist.route) },
                     onLogout = onLogout,
                     onBackClick = { navController.popBackStack() },
                     showBackButton = false

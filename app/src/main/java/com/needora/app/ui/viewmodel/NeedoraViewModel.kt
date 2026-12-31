@@ -536,4 +536,26 @@ class NeedoraViewModel : ViewModel() {
             )
         }
     }
+
+    fun updateProfileDetails(
+        name: String,
+        phone: String,
+        primaryAddress: String,
+        bloodGroup: String,
+        emergencyContactName: String,
+        emergencyContactPhone: String
+    ) {
+        _uiState.update { state ->
+            state.copy(
+                profile = state.profile.copy(
+                    name = name.trim().ifBlank { state.profile.name },
+                    phone = phone.trim().ifBlank { state.profile.phone },
+                    primaryAddress = primaryAddress.trim().ifBlank { state.profile.primaryAddress },
+                    bloodGroup = bloodGroup.trim().ifBlank { state.profile.bloodGroup },
+                    emergencyContactName = emergencyContactName.trim().ifBlank { state.profile.emergencyContactName },
+                    emergencyContactPhone = emergencyContactPhone.trim().ifBlank { state.profile.emergencyContactPhone }
+                )
+            )
+        }
+    }
 }

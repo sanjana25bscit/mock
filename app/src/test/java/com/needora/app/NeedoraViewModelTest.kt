@@ -332,4 +332,24 @@ class NeedoraViewModelTest {
         assertEquals(0, restored.uiState.value.completedLearningModulesCount)
         assertTrue(restored.uiState.value.userActivityLogs.isEmpty())
     }
+
+    @Test
+    fun updateProfileDetails_updatesSafetyIdFields() {
+        val vm = NeedoraViewModel()
+        vm.updateProfileDetails(
+            name = "Asha Verma",
+            phone = "+91 99887 76655",
+            primaryAddress = "HSR Layout, Bengaluru",
+            bloodGroup = "B+",
+            emergencyContactName = "Rohan Verma",
+            emergencyContactPhone = "+91 91234 56789"
+        )
+        val p = vm.uiState.value.profile
+        assertEquals("Asha Verma", p.name)
+        assertEquals("+91 99887 76655", p.phone)
+        assertEquals("HSR Layout, Bengaluru", p.primaryAddress)
+        assertEquals("B+", p.bloodGroup)
+        assertEquals("Rohan Verma", p.emergencyContactName)
+        assertEquals("+91 91234 56789", p.emergencyContactPhone)
+    }
 }
