@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="needora_teal">#FF0F766E</color>
+    <color name="needora_teal_dark">#FF115E59</color>
+    <color name="needora_mint">#FFCCFBF1</color>
+    <color name="needora_amber">#FFD97706</color>
+    <color name="needora_bg">#FFF8FAFC</color>
+    <color name="ic_launcher_background">#FF0F766E</color>
+</resources>
