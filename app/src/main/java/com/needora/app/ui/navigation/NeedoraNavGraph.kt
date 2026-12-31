@@ -42,6 +42,7 @@ import com.needora.app.model.ReliefCategory
 import com.needora.app.ui.screens.ActivitiesScreen
 import com.needora.app.ui.screens.AlertDetailScreen
 import com.needora.app.ui.screens.AlertsScreen
+import com.needora.app.ui.screens.ChecklistScreen
 import com.needora.app.ui.screens.DisasterCategoryDetailScreen
 import com.needora.app.ui.screens.HelpScreen
 import com.needora.app.ui.screens.HomeScreen
@@ -61,6 +62,7 @@ sealed class NeedoraRoute(val route: String) {
     data object Alerts : NeedoraRoute("alerts")
     data object Shelters : NeedoraRoute("shelters")
     data object Help : NeedoraRoute("help")
+    data object Checklist : NeedoraRoute("checklist")
     data object AlertDetail : NeedoraRoute("alert/{alertId}") {
         fun createRoute(alertId: String) = "alert/$alertId"
     }
@@ -203,7 +205,7 @@ fun NeedoraApp(
                                 helpInitialTab = 1
                                 navController.navigate(NeedoraRoute.Help.route)
                             }
-                            "guides" -> navigateTab(NeedoraRoute.Learn)
+                            "guides" -> navController.navigate(NeedoraRoute.Checklist.route)
                             else -> navController.navigate(NeedoraRoute.Alerts.route)
                         }
                     },
@@ -251,6 +253,9 @@ fun NeedoraApp(
                     onTogglePreparedness = viewModel::togglePreparednessItem,
                     onCategoryClick = { categoryId ->
                         navController.navigate(NeedoraRoute.DisasterCategoryDetail.createRoute(categoryId))
+                    },
+                    onOpenFullChecklistClick = {
+                        navController.navigate(NeedoraRoute.Checklist.route)
                     }
                 )
             }
@@ -315,6 +320,20 @@ fun NeedoraApp(
                     onDismissBanner = viewModel::dismissLastRequestBanner,
                     onCallNumber = dialNumber,
                     onTogglePreparedness = viewModel::togglePreparednessItem
+                )
+            }
+
+            composable(NeedoraRoute.Checklist.route) {
+                ChecklistScreen(
+                    uiState = uiState,
+                    onBackClick = { navController.popBackStack() },
+                    onToggleItem = viewModel::togglePreparednessItem,
+                    onAddItem = { title, subtitle, group ->
+                        viewModel.addChecklistItem(title, subtitle, group)
+                    },
+                    onRemoveCustomItem = viewModel::removeCustomChecklistItem,
+                    onMarkAll = viewModel::markAllChecklistItems,
+                    onReset = viewModel::resetChecklist
                 )
             }
 

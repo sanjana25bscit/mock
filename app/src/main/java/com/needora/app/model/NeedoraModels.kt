@@ -86,10 +86,19 @@ data class EmergencyContact(
     val number: String
 )
 
+enum class ChecklistGroup(val label: String) {
+    ESSENTIALS("Water & Food"),
+    MEDICAL("First Aid & Meds"),
+    DOCUMENTS("IDs & Contacts"),
+    GEAR("Tools & Safety")
+}
+
 data class PreparednessItem(
     val id: String,
     val title: String,
-    val subtitle: String
+    val subtitle: String,
+    val group: ChecklistGroup = ChecklistGroup.ESSENTIALS,
+    val isCustom: Boolean = false
 )
 
 data class PreparednessResource(
@@ -177,9 +186,18 @@ data class NeedoraUiState(
     val openSheltersCount: Int
         get() = shelters.count { it.status != ShelterStatus.FULL }
 
+    val completedChecklistCount: Int
+        get() = preparednessItems.count { it.id in checkedPreparednessIds }
+
+    val totalChecklistCount: Int
+        get() = preparednessItems.size
+
+    val isChecklistComplete: Boolean
+        get() = preparednessItems.isNotEmpty() && completedChecklistCount == totalChecklistCount
+
     val preparednessProgress: Float
         get() = if (preparednessItems.isEmpty()) 0f
-        else checkedPreparednessIds.size.toFloat() / preparednessItems.size
+        else completedChecklistCount.toFloat() / preparednessItems.size
 
     val filteredAlerts: List<DisasterAlert>
         get() {

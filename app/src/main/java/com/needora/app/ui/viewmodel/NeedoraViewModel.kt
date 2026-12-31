@@ -3,9 +3,11 @@ package com.needora.app.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import com.needora.app.data.NeedoraRepository
 import com.needora.app.model.AlertSeverity
+import com.needora.app.model.ChecklistGroup
 import com.needora.app.model.DisasterAlert
 import com.needora.app.model.DisasterCategoryInfo
 import com.needora.app.model.NeedoraUiState
+import com.needora.app.model.PreparednessItem
 import com.needora.app.model.ReliefCategory
 import com.needora.app.model.ReliefRequest
 import com.needora.app.model.RequestStatus
@@ -20,6 +22,7 @@ import java.util.concurrent.atomic.AtomicInteger
 class NeedoraViewModel : ViewModel() {
 
     private val nextRequestNumber = AtomicInteger(2042)
+    private val nextChecklistNumber = AtomicInteger(100)
 
     private val _uiState = MutableStateFlow(
         NeedoraUiState(
@@ -81,6 +84,53 @@ class NeedoraViewModel : ViewModel() {
                 state.checkedPreparednessIds + itemId
             }
             state.copy(checkedPreparednessIds = updated)
+        }
+    }
+
+    fun restoreChecklistState(checkedIds: Set<String>, customItems: List<PreparednessItem>) {
+        _uiState.update { state ->
+            val baseItems = NeedoraRepository.preparednessItems
+            state.copy(
+                preparednessItems = baseItems + customItems,
+                checkedPreparednessIds = checkedIds
+            )
+        }
+    }
+
+    fun addChecklistItem(title: String, subtitle: String, group: ChecklistGroup): PreparednessItem? {
+        val cleanTitle = title.trim()
+        if (cleanTitle.isEmpty()) return null
+        val newItem = PreparednessItem(
+            id = "pp_custom_${nextChecklistNumber.getAndIncrement()}",
+            title = cleanTitle,
+            subtitle = subtitle.trim().ifEmpty { "Added to your ${group.label.lowercase()} kit" },
+            group = group,
+            isCustom = true
+        )
+        _uiState.update { state ->
+            state.copy(preparednessItems = state.preparednessItems + newItem)
+        }
+        return newItem
+    }
+
+    fun removeCustomChecklistItem(itemId: String) {
+        _uiState.update { state ->
+            state.copy(
+                preparednessItems = state.preparednessItems.filterNot { it.id == itemId && it.isCustom },
+                checkedPreparednessIds = state.checkedPreparednessIds - itemId
+            )
+        }
+    }
+
+    fun markAllChecklistItems() {
+        _uiState.update { state ->
+            state.copy(checkedPreparednessIds = state.preparednessItems.map { it.id }.toSet())
+        }
+    }
+
+    fun resetChecklist() {
+        _uiState.update { state ->
+            state.copy(checkedPreparednessIds = emptySet())
         }
     }
 

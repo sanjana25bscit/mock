@@ -17,6 +17,7 @@ import androidx.compose.material.icons.rounded.Terrain
 import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.ui.graphics.Color
 import com.needora.app.model.AlertSeverity
+import com.needora.app.model.ChecklistGroup
 import com.needora.app.model.DisasterAlert
 import com.needora.app.model.DisasterCategoryInfo
 import com.needora.app.model.EmergencyContact
@@ -192,12 +193,14 @@ object NeedoraRepository {
     )
 
     val preparednessItems: List<PreparednessItem> = listOf(
-        PreparednessItem("pp_water", "3 days of drinking water", "At least 3 liters per person each day"),
-        PreparednessItem("pp_kit", "First-aid & essential meds", "Bandages, antiseptic, and 7-day prescriptions"),
-        PreparednessItem("pp_power", "Flashlight & power bank", "Fully charged with spare batteries"),
-        PreparednessItem("pp_docs", "Waterproof document pouch", "ID cards, medical info, and insurance copies"),
-        PreparednessItem("pp_food", "Non-perishable dry rations", "Ready-to-eat meals and baby/pet food"),
-        PreparednessItem("pp_plan", "Family meet-up point", "Confirmed safe spot and backup contact number")
+        PreparednessItem("pp_water", "3 days of drinking water", "At least 3 liters per person each day", ChecklistGroup.ESSENTIALS),
+        PreparednessItem("pp_food", "Non-perishable dry rations", "Ready-to-eat meals and baby/pet food", ChecklistGroup.ESSENTIALS),
+        PreparednessItem("pp_kit", "First-aid kit & bandages", "Antiseptic, gauze, tape, and scissors", ChecklistGroup.MEDICAL),
+        PreparednessItem("pp_meds", "7-day prescription meds", "Essential family medicines + ORS packets", ChecklistGroup.MEDICAL),
+        PreparednessItem("pp_docs", "Waterproof document pouch", "ID cards, medical info, and insurance copies", ChecklistGroup.DOCUMENTS),
+        PreparednessItem("pp_plan", "Family meet-up point", "Confirmed safe spot and backup contact number", ChecklistGroup.DOCUMENTS),
+        PreparednessItem("pp_power", "Flashlight & power bank", "Fully charged with spare batteries", ChecklistGroup.GEAR),
+        PreparednessItem("pp_whistle", "Emergency whistle & radio", "Signal for help & hear offline broadcasts", ChecklistGroup.GEAR)
     )
 
     val preparednessResources: List<PreparednessResource> = listOf(

@@ -1,6 +1,7 @@
 package com.needora.app
 
 import com.needora.app.model.AlertSeverity
+import com.needora.app.model.ChecklistGroup
 import com.needora.app.model.ReliefCategory
 import com.needora.app.model.RequestStatus
 import com.needora.app.model.ShelterFilter
@@ -122,5 +123,24 @@ class NeedoraViewModelTest {
                     it.helpline.isNotBlank()
             }
         )
+    }
+
+    @Test
+    fun checklist_supportsAddToggleRemoveMarkAllAndReset() {
+        val vm = NeedoraViewModel()
+        val initialTotal = vm.uiState.value.totalChecklistCount
+        val added = vm.addChecklistItem("Spare glasses", "Backup prescription", ChecklistGroup.MEDICAL)
+        assertEquals(initialTotal + 1, vm.uiState.value.totalChecklistCount)
+
+        vm.markAllChecklistItems()
+        assertTrue(vm.uiState.value.isChecklistComplete)
+        assertEquals(1f, vm.uiState.value.preparednessProgress, 0.001f)
+
+        vm.removeCustomChecklistItem(added!!.id)
+        assertEquals(initialTotal, vm.uiState.value.totalChecklistCount)
+
+        vm.resetChecklist()
+        assertEquals(0, vm.uiState.value.completedChecklistCount)
+        assertEquals(0f, vm.uiState.value.preparednessProgress, 0.001f)
     }
 }

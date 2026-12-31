@@ -59,6 +59,7 @@ fun LearnScreen(
     uiState: NeedoraUiState,
     onTogglePreparedness: (String) -> Unit,
     onCategoryClick: (String) -> Unit = {},
+    onOpenFullChecklistClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val categories = remember(uiState.preparednessResources) {
@@ -239,7 +240,11 @@ fun LearnScreen(
 
         item {
             Spacer(modifier = Modifier.height(4.dp))
-            SectionHeader(title = "Emergency go-bag checklist")
+            SectionHeader(
+                title = "Emergency go-bag checklist",
+                actionLabel = "Full checklist",
+                onActionClick = onOpenFullChecklistClick
+            )
         }
 
         items(uiState.preparednessItems, key = { it.id }) { item ->

@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.needora.app.data.AuthManager
+import com.needora.app.data.ChecklistPreferences
 import com.needora.app.data.OnboardingPreferences
 import com.needora.app.ui.navigation.NeedoraApp
 import com.needora.app.ui.screens.AuthScreen
@@ -45,7 +46,19 @@ class MainActivity : ComponentActivity() {
             val viewModel: NeedoraViewModel = viewModel()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             val onboardingPrefs = remember { OnboardingPreferences(applicationContext) }
+            val checklistPrefs = remember { ChecklistPreferences(applicationContext) }
             val authManager = remember { AuthManager(applicationContext) }
+
+            LaunchedEffect(Unit) {
+                val savedChecked = checklistPrefs.loadCheckedIds(uiState.checkedPreparednessIds)
+                val savedCustom = checklistPrefs.loadCustomItems()
+                viewModel.restoreChecklistState(savedChecked, savedCustom)
+            }
+
+            LaunchedEffect(uiState.checkedPreparednessIds, uiState.preparednessItems) {
+                checklistPrefs.saveCheckedIds(uiState.checkedPreparednessIds)
+                checklistPrefs.saveCustomItems(uiState.preparednessItems)
+            }
 
             var showSplash by rememberSaveable { mutableStateOf(true) }
             var showOnboarding by rememberSaveable {
