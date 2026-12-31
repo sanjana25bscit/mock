@@ -20,10 +20,13 @@ import com.needora.app.model.AlertSeverity
 import com.needora.app.model.ChecklistGroup
 import com.needora.app.model.DisasterAlert
 import com.needora.app.model.DisasterCategoryInfo
+import com.needora.app.model.DisasterQuiz
 import com.needora.app.model.EmergencyContact
+import com.needora.app.model.PreparednessActivity
 import com.needora.app.model.PreparednessItem
 import com.needora.app.model.PreparednessResource
 import com.needora.app.model.QuickActionCategory
+import com.needora.app.model.QuizQuestion
 import com.needora.app.model.ReliefCategory
 import com.needora.app.model.ReliefRequest
 import com.needora.app.model.RequestImportance
@@ -541,6 +544,252 @@ object NeedoraRepository {
             illustrationKey = "landslide",
             icon = Icons.Rounded.Terrain,
             accentColor = Color(0xFFD97706)
+        )
+    )
+
+    val quizzes: List<DisasterQuiz> = listOf(
+        DisasterQuiz(
+            id = "quiz_flood_cyclone",
+            title = "Flood & Cyclone Safety",
+            category = "Water & Storm",
+            difficulty = "Easy",
+            durationLabel = "3 min",
+            icon = Icons.Rounded.Flood,
+            accentColor = Color(0xFF0284C7),
+            questions = listOf(
+                QuizQuestion(
+                    id = "q_fc_1",
+                    prompt = "What should you do if moving floodwater covers a road ahead?",
+                    options = listOf(
+                        "Drive slowly through the shallow edge",
+                        "Turn around and move to higher ground",
+                        "Park in the middle and wait inside",
+                        "Walk across while holding a rope"
+                    ),
+                    correctIndex = 1,
+                    explanation = "Even shallow moving water can sweep away vehicles and knock people off their feet. Always turn around and seek higher ground."
+                ),
+                QuizQuestion(
+                    id = "q_fc_2",
+                    prompt = "When floodwater begins entering your home, what is the safest power action?",
+                    options = listOf(
+                        "Switch off the main electrical breaker if safe",
+                        "Leave fans running to dry the floor",
+                        "Unplug only the refrigerator",
+                        "Keep lights on in flooded rooms"
+                    ),
+                    correctIndex = 0,
+                    explanation = "Water conducts electricity. Turning off the main breaker (only if the panel is dry and safe to reach) helps prevent electrocution."
+                ),
+                QuizQuestion(
+                    id = "q_fc_3",
+                    prompt = "During the brief calm 'eye' of a cyclone, you should:",
+                    options = listOf(
+                        "Head outside to repair the roof",
+                        "Go for a short drive to inspect damage",
+                        "Stay indoors and wait for the official all-clear",
+                        "Open all windows to cool the house"
+                    ),
+                    correctIndex = 2,
+                    explanation = "The calm eye is followed quickly by destructive winds from the opposite direction. Stay sheltered until authorities issue an all-clear."
+                ),
+                QuizQuestion(
+                    id = "q_fc_4",
+                    prompt = "How much drinking water per person per day should an emergency kit include?",
+                    options = listOf(
+                        "0.5 liters",
+                        "1 liter",
+                        "At least 3 liters",
+                        "Only soda or juice"
+                    ),
+                    correctIndex = 2,
+                    explanation = "Preparedness standards recommend at least 3 liters of clean drinking water per person each day for at least 3 days."
+                )
+            )
+        ),
+        DisasterQuiz(
+            id = "quiz_quake_landslide",
+            title = "Earthquake & Landslide",
+            category = "Ground & Slope",
+            difficulty = "Medium",
+            durationLabel = "3 min",
+            icon = Icons.Rounded.HomeWork,
+            accentColor = Color(0xFF1565C0),
+            questions = listOf(
+                QuizQuestion(
+                    id = "q_ql_1",
+                    prompt = "What is the recommended immediate action when an earthquake strikes indoors?",
+                    options = listOf(
+                        "Run toward the elevator",
+                        "Stand near a large glass window",
+                        "Drop, Cover, and Hold On under sturdy furniture",
+                        "Step onto the balcony"
+                    ),
+                    correctIndex = 2,
+                    explanation = "Dropping down, covering your head/neck under a sturdy table, and holding on protects you from falling objects and shattering glass."
+                ),
+                QuizQuestion(
+                    id = "q_ql_2",
+                    prompt = "Which sign warns of a possible landslide after heavy rain?",
+                    options = listOf(
+                        "Sudden cracks in walls or tilting trees on a slope",
+                        "Cool evening breeze",
+                        "Quiet street traffic",
+                        "Slightly cloudy skies"
+                    ),
+                    correctIndex = 0,
+                    explanation = "New cracks in walls or ground, tilting poles/trees, and muddy water gushing from slopes are major landslide warning signs."
+                ),
+                QuizQuestion(
+                    id = "q_ql_3",
+                    prompt = "If debris starts sliding down a hillside toward you, which way should you move?",
+                    options = listOf(
+                        "Straight downhill ahead of it",
+                        "Sideways or uphill away from the flow path",
+                        "Stand under a tall tree",
+                        "Stop to pack valuables"
+                    ),
+                    correctIndex = 1,
+                    explanation = "Debris flows rush straight down gullies and valleys. Moving quickly perpendicular to or uphill from the path gives the best escape margin."
+                ),
+                QuizQuestion(
+                    id = "q_ql_4",
+                    prompt = "After a strong earthquake stops shaking, you should:",
+                    options = listOf(
+                        "Immediately re-enter cracked buildings",
+                        "Use the elevator to reach the lobby",
+                        "Watch for aftershocks and stay clear of damaged structures",
+                        "Light matches to check for gas leaks"
+                    ),
+                    correctIndex = 2,
+                    explanation = "Aftershocks can collapse weakened structures. Never use open flames if you suspect a gas leak, and use stairs only."
+                )
+            )
+        ),
+        DisasterQuiz(
+            id = "quiz_fire_firstaid",
+            title = "Fire & First-Aid Basics",
+            category = "Rescue & Care",
+            difficulty = "Easy",
+            durationLabel = "3 min",
+            icon = Icons.Rounded.LocalFireDepartment,
+            accentColor = Color(0xFFDC2626),
+            questions = listOf(
+                QuizQuestion(
+                    id = "q_ff_1",
+                    prompt = "How should you move through a smoke-filled hallway during a fire?",
+                    options = listOf(
+                        "Walk upright as fast as possible",
+                        "Stay low or crawl close to the floor",
+                        "Open every door to air out the hallway",
+                        "Wait inside a closet without calling"
+                    ),
+                    correctIndex = 1,
+                    explanation = "Heat and toxic smoke rise. Cleaner, cooler air stays closer to the floor, so crawling low helps protect your lungs."
+                ),
+                QuizQuestion(
+                    id = "q_ff_2",
+                    prompt = "Before opening a closed door during a building fire, you should:",
+                    options = listOf(
+                        "Kick it open quickly",
+                        "Press your face against it",
+                        "Test the door handle/panel lightly with the back of your hand",
+                        "Spray water on the floor"
+                    ),
+                    correctIndex = 2,
+                    explanation = "If the door feels hot, flames or intense heat are right behind it—use an alternate escape route instead."
+                ),
+                QuizQuestion(
+                    id = "q_ff_3",
+                    prompt = "What is the best first step for a minor skin burn?",
+                    options = listOf(
+                        "Apply ice directly",
+                        "Cool under clean running water for 10–15 minutes",
+                        "Cover with butter or toothpaste",
+                        "Pop any blisters immediately"
+                    ),
+                    correctIndex = 1,
+                    explanation = "Cool running water reduces tissue damage and pain safely. Avoid ice, butter, or popping blisters."
+                ),
+                QuizQuestion(
+                    id = "q_ff_4",
+                    prompt = "Which number reaches Fire & Rescue directly in India?",
+                    options = listOf("100", "101", "104", "181"),
+                    correctIndex = 1,
+                    explanation = "Dial 101 for Fire & Rescue (or 112 for the unified national emergency dispatch covering Police, Fire, and Ambulance)."
+                )
+            )
+        )
+    )
+
+    val preparednessActivities: List<PreparednessActivity> = listOf(
+        PreparednessActivity(
+            id = "act_gobag_item",
+            title = "Go-Bag Quick Check",
+            category = "Kit Drill",
+            scenarioPrompt = "You have 2 minutes to grab ONE essential item for a storm evacuation go-bag. Which is the best pick?",
+            options = listOf(
+                "Waterproof pouch with IDs, medicines & power bank",
+                "Heavy glass photo frame",
+                "Extra desktop speakers",
+                "Open cardboard box of snacks"
+            ),
+            correctOptionIndex = 0,
+            feedbackCorrect = "Spot on! Critical documents, prescriptions, and backup phone power keep your family connected and safe.",
+            feedbackIncorrect = "Try prioritizing lightweight, waterproof life-safety essentials like IDs, medications, and a charged power bank.",
+            points = 30,
+            accentColor = Color(0xFF1565C0)
+        ),
+        PreparednessActivity(
+            id = "act_priority_triage",
+            title = "Priority Triage Challenge",
+            category = "Relief Board",
+            scenarioPrompt = "Which incoming request MUST be tagged Critical (top priority) first?",
+            options = listOf(
+                "Extra flashlight batteries for backup",
+                "Two elderly residents trapped by rising floodwater",
+                "Slightly dim streetlight on a side lane",
+                "Dry snack delivery for tomorrow"
+            ),
+            correctOptionIndex = 1,
+            feedbackCorrect = "Correct! Life-safety rescues with immediate danger always get Critical priority above supply or maintenance tasks.",
+            feedbackIncorrect = "Not quite. Always classify active life-safety danger (trapped residents) as Critical ahead of routine needs.",
+            points = 40,
+            accentColor = Color(0xFFDC2626)
+        ),
+        PreparednessActivity(
+            id = "act_storm_shelter",
+            title = "Lightning Safe Zone Drill",
+            category = "Weather Drill",
+            scenarioPrompt = "A severe thunderstorm hits while you are outdoors. What is the safest decision?",
+            options = listOf(
+                "Stand under the tallest nearby tree",
+                "Hold a metal umbrella in an open field",
+                "Move inside a solid enclosed building away from windows",
+                "Continue swimming in an outdoor pool"
+            ),
+            correctOptionIndex = 2,
+            feedbackCorrect = "Great choice! Enclosed buildings protect you from both lightning strikes and flying debris.",
+            feedbackIncorrect = "Tall trees, open fields, metal objects, and water sharply increase lightning risk. Move indoors promptly.",
+            points = 30,
+            accentColor = Color(0xFF0284C7)
+        ),
+        PreparednessActivity(
+            id = "act_bleeding_aid",
+            title = "First-Aid Response Check",
+            category = "Medical Drill",
+            scenarioPrompt = "A neighbor cuts their arm on broken glass after a tremor and it is bleeding steadily. What comes first?",
+            options = listOf(
+                "Ask them to run upstairs",
+                "Apply firm, direct pressure with a clean cloth and call 108/112",
+                "Leave the wound uncovered in dusty air",
+                "Give hot coffee right away"
+            ),
+            correctOptionIndex = 1,
+            feedbackCorrect = "Well done! Firm direct pressure with a clean cloth slows bleeding while emergency care is dispatched.",
+            feedbackIncorrect = "To control steady bleeding safely, apply firm direct pressure with a clean cloth and summon medical help.",
+            points = 35,
+            accentColor = Color(0xFF16A34A)
         )
     )
 }

@@ -269,4 +269,30 @@ class NeedoraViewModelTest {
         assertEquals(1, insulin.size)
         assertEquals("REQ-2043", insulin.first().id)
     }
+
+    @Test
+    fun quizzesAndDrills_trackBestScoresAndXp() {
+        val vm = NeedoraViewModel()
+        val quiz = vm.uiState.value.quizzes.first()
+        assertTrue(vm.uiState.value.quizzes.size >= 3)
+        assertTrue(vm.uiState.value.preparednessActivities.size >= 4)
+
+        // First attempt: 2/4
+        vm.recordQuizResult(quiz.id, correctCount = 2, totalCount = quiz.questions.size)
+        assertEquals(40, vm.uiState.value.awarenessScoreXp)
+
+        // Lower attempt should not overwrite best score
+        vm.recordQuizResult(quiz.id, correctCount = 1, totalCount = quiz.questions.size)
+        assertEquals(2, vm.uiState.value.quizResults[quiz.id]?.correctCount)
+
+        // Higher attempt updates best score and passes (>=75%)
+        vm.recordQuizResult(quiz.id, correctCount = 4, totalCount = quiz.questions.size)
+        assertTrue(vm.uiState.value.quizResults[quiz.id]?.passed == true)
+        assertEquals(80, vm.uiState.value.awarenessScoreXp)
+
+        // Completing a drill awards its points
+        val activity = vm.uiState.value.preparednessActivities.first()
+        vm.markActivityCompleted(activity.id)
+        assertEquals(80 + activity.points, vm.uiState.value.awarenessScoreXp)
+    }
 }

@@ -202,6 +202,49 @@ data class DisasterCategoryInfo(
     val accentColor: Color
 )
 
+data class QuizQuestion(
+    val id: String,
+    val prompt: String,
+    val options: List<String>,
+    val correctIndex: Int,
+    val explanation: String
+)
+
+data class DisasterQuiz(
+    val id: String,
+    val title: String,
+    val category: String,
+    val difficulty: String,
+    val durationLabel: String,
+    val icon: ImageVector,
+    val accentColor: Color,
+    val questions: List<QuizQuestion>
+)
+
+data class QuizAttemptResult(
+    val quizId: String,
+    val correctCount: Int,
+    val totalCount: Int
+) {
+    val percentage: Int
+        get() = if (totalCount == 0) 0 else ((correctCount * 100f) / totalCount).toInt()
+    val passed: Boolean
+        get() = percentage >= 75
+}
+
+data class PreparednessActivity(
+    val id: String,
+    val title: String,
+    val category: String,
+    val scenarioPrompt: String,
+    val options: List<String>,
+    val correctOptionIndex: Int,
+    val feedbackCorrect: String,
+    val feedbackIncorrect: String,
+    val points: Int,
+    val accentColor: Color
+)
+
 data class UserProfile(
     val name: String,
     val email: String,
@@ -230,6 +273,10 @@ data class NeedoraUiState(
     val preparednessItems: List<PreparednessItem> = emptyList(),
     val preparednessResources: List<PreparednessResource> = emptyList(),
     val disasterCategories: List<DisasterCategoryInfo> = emptyList(),
+    val quizzes: List<DisasterQuiz> = emptyList(),
+    val quizResults: Map<String, QuizAttemptResult> = emptyMap(),
+    val preparednessActivities: List<PreparednessActivity> = emptyList(),
+    val completedActivityIds: Set<String> = emptySet(),
     val checkedPreparednessIds: Set<String> = emptySet(),
     val savedShelterIds: Set<String> = emptySet(),
     val selectedSeverityFilter: AlertSeverity? = null,
@@ -270,6 +317,20 @@ data class NeedoraUiState(
     val preparednessProgress: Float
         get() = if (preparednessItems.isEmpty()) 0f
         else completedChecklistCount.toFloat() / preparednessItems.size
+
+    val completedQuizzesCount: Int
+        get() = quizResults.size
+
+    val totalQuizCorrectCount: Int
+        get() = quizResults.values.sumOf { it.correctCount }
+
+    val totalActivityPoints: Int
+        get() = preparednessActivities
+            .filter { it.id in completedActivityIds }
+            .sumOf { it.points }
+
+    val awarenessScoreXp: Int
+        get() = (totalQuizCorrectCount * 20) + totalActivityPoints
 
     val filteredAlerts: List<DisasterAlert>
         get() {

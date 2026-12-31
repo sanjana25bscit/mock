@@ -6,9 +6,11 @@ import com.needora.app.model.AlertSeverity
 import com.needora.app.model.ChecklistGroup
 import com.needora.app.model.DisasterAlert
 import com.needora.app.model.DisasterCategoryInfo
+import com.needora.app.model.DisasterQuiz
 import com.needora.app.model.NeedoraUiState
 import com.needora.app.model.PreparednessItem
 import com.needora.app.model.PriorityLevel
+import com.needora.app.model.QuizAttemptResult
 import com.needora.app.model.ReliefCategory
 import com.needora.app.model.ReliefRequest
 import com.needora.app.model.RequestImportance
@@ -38,6 +40,8 @@ class NeedoraViewModel : ViewModel() {
             preparednessItems = NeedoraRepository.preparednessItems,
             preparednessResources = NeedoraRepository.preparednessResources,
             disasterCategories = NeedoraRepository.disasterCategories,
+            quizzes = NeedoraRepository.quizzes,
+            preparednessActivities = NeedoraRepository.preparednessActivities,
             checkedPreparednessIds = setOf("pp_water", "pp_kit", "pp_power"),
             savedShelterIds = setOf("sh_civic_01")
         )
@@ -55,6 +59,32 @@ class NeedoraViewModel : ViewModel() {
 
     fun getRequestById(requestId: String): ReliefRequest? =
         _uiState.value.requests.find { it.id == requestId }
+
+    fun getQuizById(quizId: String): DisasterQuiz? =
+        _uiState.value.quizzes.find { it.id == quizId }
+
+    fun recordQuizResult(quizId: String, correctCount: Int, totalCount: Int) {
+        _uiState.update { state ->
+            val existing = state.quizResults[quizId]
+            val newResult = QuizAttemptResult(
+                quizId = quizId,
+                correctCount = correctCount.coerceIn(0, totalCount),
+                totalCount = totalCount.coerceAtLeast(1)
+            )
+            val best = if (existing != null && existing.correctCount >= newResult.correctCount) {
+                existing
+            } else {
+                newResult
+            }
+            state.copy(quizResults = state.quizResults + (quizId to best))
+        }
+    }
+
+    fun markActivityCompleted(activityId: String) {
+        _uiState.update { state ->
+            state.copy(completedActivityIds = state.completedActivityIds + activityId)
+        }
+    }
 
     fun filterDisasterCategories(
         query: String,

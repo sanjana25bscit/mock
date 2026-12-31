@@ -62,6 +62,7 @@ fun LearnScreen(
     onTogglePreparedness: (String) -> Unit,
     onCategoryClick: (String) -> Unit = {},
     onOpenFullChecklistClick: () -> Unit = {},
+    onOpenQuizzesClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val categories = remember(uiState.preparednessResources) {
@@ -170,6 +171,53 @@ fun LearnScreen(
                         color = Color.White,
                         trackColor = Color.White.copy(alpha = 0.24f)
                     )
+                }
+            }
+        }
+
+        // Interactive Quizzes & Drills Entry Banner
+        item {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .clickable(onClick = onOpenQuizzesClick),
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f))
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = "Awareness Quizzes & Drills",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                        Text(
+                            text = "${uiState.completedQuizzesCount}/${uiState.quizzes.size} quizzes · ${uiState.awarenessScoreXp} XP earned",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.primary
+                    ) {
+                        Text(
+                            text = "Practice",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = Color.White,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                        )
+                    }
                 }
             }
         }

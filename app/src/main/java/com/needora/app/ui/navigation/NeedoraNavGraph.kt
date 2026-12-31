@@ -48,6 +48,7 @@ import com.needora.app.ui.screens.HelpScreen
 import com.needora.app.ui.screens.HomeScreen
 import com.needora.app.ui.screens.LearnScreen
 import com.needora.app.ui.screens.ProfileScreen
+import com.needora.app.ui.screens.QuizScreen
 import com.needora.app.ui.screens.ReliefBoardScreen
 import com.needora.app.ui.screens.ReliefRequestDetailScreen
 import com.needora.app.ui.screens.ReliefRequestFormScreen
@@ -82,6 +83,9 @@ sealed class NeedoraRoute(val route: String) {
     }
     data object DisasterCategoryDetail : NeedoraRoute("disaster/{categoryId}") {
         fun createRoute(categoryId: String) = "disaster/$categoryId"
+    }
+    data object Quiz : NeedoraRoute("quiz/{quizId}") {
+        fun createRoute(quizId: String) = "quiz/$quizId"
     }
 }
 
@@ -277,6 +281,9 @@ fun NeedoraApp(
                     },
                     onOpenFullChecklistClick = {
                         navController.navigate(NeedoraRoute.Checklist.route)
+                    },
+                    onOpenQuizzesClick = {
+                        navigateTab(NeedoraRoute.Activities)
                     }
                 )
             }
@@ -284,6 +291,10 @@ fun NeedoraApp(
             composable(NeedoraRoute.Activities.route) {
                 ActivitiesScreen(
                     uiState = uiState,
+                    onQuizClick = { quizId ->
+                        navController.navigate(NeedoraRoute.Quiz.createRoute(quizId))
+                    },
+                    onActivityCompleted = viewModel::markActivityCompleted,
                     onAlertClick = { alertId ->
                         navController.navigate(NeedoraRoute.AlertDetail.createRoute(alertId))
                     },
@@ -486,6 +497,23 @@ fun NeedoraApp(
                             viewModel.updateRequestStatus(request.id, newStatus)
                         },
                         onCallRequester = dialNumber
+                    )
+                }
+            }
+
+            composable(
+                route = NeedoraRoute.Quiz.route,
+                arguments = listOf(navArgument("quizId") { type = NavType.StringType })
+            ) { entry ->
+                val quizId = entry.arguments?.getString("quizId").orEmpty()
+                val quiz = viewModel.getQuizById(quizId)
+                if (quiz != null) {
+                    QuizScreen(
+                        quiz = quiz,
+                        onBackClick = { navController.popBackStack() },
+                        onQuizCompleted = { correct, total ->
+                            viewModel.recordQuizResult(quiz.id, correct, total)
+                        }
                     )
                 }
             }

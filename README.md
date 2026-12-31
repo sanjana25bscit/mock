@@ -30,7 +30,7 @@ A modern native Android application built with **Kotlin**, **Jetpack Compose**, 
 - **Request Submission, Viewing, Editing & Status Tracking:** Full CRUD workflow — submit via the validated form, tap any request card on **Home** or **Prioritization Board** to view (`ReliefRequestDetailScreen.kt`), edit all fields inline via edit mode (`ReliefRequestFormScreen.kt`), delete with confirmation, track progress across **`Submitted` → `In Review` → `Dispatched` → `Resolved`**, call the requester directly, and inspect the timestamped **Activity Timeline**.
 - **Learn & Prepare:** Readiness score card, 6 **Illustrated Prevention & Safety Guides** (`SafetyIllustrations.kt`) with custom Compose vector artwork, plain-English prevention tips, numbered quick action steps, and an inline checklist preview.
 - **Interactive Emergency Checklist:** Dedicated screen (`ChecklistScreen.kt`) with animated circular completion ring, per-category progress bars (`Water & Food`, `First Aid & Meds`, `IDs & Contacts`, `Tools & Safety`), status/group filters, custom item add/delete, **Check all**, **Reset** dialog, and persistent storage (`ChecklistPreferences.kt`).
-- **Activities:** Chronological activity feed combining live disaster alerts, relief request updates, saved shelters, and checklist readiness milestones.
+- **Activities, Quizzes & Drills:** Tabbed hub (`ActivitiesScreen.kt`) with **Quizzes** (`QuizScreen.kt` — 3 multi-question disaster awareness quizzes with instant answer validation, explanations, score ring & best-score XP tracking), **Drills** (4 scenario-based preparedness activities with instant green/red validation), and **Feed** (chronological alerts, requests, saved shelters & kit milestones).
 - **Search & Multi-Filters:** Shared `NeedoraSearchField` and live filtering across **Disaster Categories** (`LearnScreen.kt` by keyword & risk badge), **Relief Requests & Priority Levels** (`ReliefBoardScreen.kt` by keyword/REQ ID/requester, priority level `Critical`/`High`/`Medium`/`Low`, request type, and status, with one-tap `Clear filters`), plus **Alerts** and **Shelters** search/filters.
 - **Profile & Safety ID:** Blood group, emergency contact, readiness stats, and dark navy theme toggle.
 
@@ -55,7 +55,7 @@ app/src/main/java/com/needora/app/
     components/
       NeedoraComponents.kt
       SafetyIllustrations.kt
-    screens/ (Splash, Onboarding, Auth, Home, ReliefBoard, ReliefRequestForm, ReliefRequestDetail, Learn, Activities, Profile, Checklist, DisasterCategoryDetail, Alerts, AlertDetail, Shelters, ShelterDetail, Help)
+    screens/ (Splash, Onboarding, Auth, Home, ReliefBoard, ReliefRequestForm, ReliefRequestDetail, Learn, Activities, Quiz, Profile, Checklist, DisasterCategoryDetail, Alerts, AlertDetail, Shelters, ShelterDetail, Help)
 app/src/test/java/com/needora/app/
   AuthValidatorTest.kt
   NeedoraViewModelTest.kt
