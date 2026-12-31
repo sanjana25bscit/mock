@@ -18,6 +18,7 @@ A native Android application built with **Kotlin**, **Jetpack Compose**, and **M
 
 ## Screens & Features
 
+- **Splash Screen:** Relief-support themed cold-start (`values-v31/themes.xml`) and animated Jetpack Compose splash screen featuring a custom shield-heart vector emblem, breathing halo, app name, tagline, progress indicator, and smooth crossfade/scale transition into the app.
 - **Home:** Location header, search shortcut, promotional hero banner, 8 service categories grid, and popular featured services.
 - **Explore:** Live search by service or provider, category filter chips, sort options (`Recommended`, `Top Rated`, `Lowest Price`, `Nearest`), and favorites toggle.
 - **Service Details & Booking:** Verified provider overview, checklist of included items, interactive date and time-slot picker, transparent pricing bar, and instant booking confirmation.

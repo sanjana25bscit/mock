@@ -37,6 +37,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.needora.app.ui.theme.TealDeep
+import com.needora.app.ui.theme.TealMid
+import com.needora.app.ui.theme.TealPrimary
 import com.needora.app.model.NeedoraUiState
 import com.needora.app.ui.components.CategoryTile
 import com.needora.app.ui.components.PromoBadgeText
@@ -139,7 +142,7 @@ fun HomeScreen(
                     .clip(RoundedCornerShape(22.dp))
                     .background(
                         Brush.linearGradient(
-                            colors = listOf(Color(0xFF0F766E), Color(0xFF115E59), Color(0xFF134E4A))
+                            colors = listOf(TealPrimary, TealMid, TealDeep)
                         )
                     )
                     .padding(20.dp)
@@ -161,7 +164,7 @@ fun HomeScreen(
                         onClick = onSeeAllClick,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color.White,
-                            contentColor = Color(0xFF0F766E)
+                            contentColor = TealPrimary
                         ),
                         shape = RoundedCornerShape(12.dp)
                     ) {
