@@ -68,10 +68,22 @@ enum class RequestStatus(val label: String) {
     RESOLVED("Resolved")
 }
 
-enum class RequestUrgency(val label: String) {
-    CRITICAL("Critical"),
-    HIGH("High"),
-    STANDARD("Standard")
+enum class RequestUrgency(val label: String, val weight: Int) {
+    CRITICAL("Critical", 3),
+    HIGH("High", 2),
+    STANDARD("Standard", 1)
+}
+
+enum class RequestImportance(val label: String, val weight: Int) {
+    LIFE_SAFETY("Life Safety", 3),
+    ESSENTIAL("Essential", 2),
+    SUPPORT("Support", 1)
+}
+
+enum class PriorityTier(val code: String, val title: String, val subtitle: String) {
+    P1("P1", "P1 · Immediate Action", "High urgency & life-safety importance"),
+    P2("P2", "P2 · Urgent Queue", "High urgency or essential medical/care need"),
+    P3("P3", "P3 · Scheduled Relief", "Standard food, shelter & support drops")
 }
 
 data class ReliefRequest(
@@ -85,8 +97,31 @@ data class ReliefRequest(
     val status: RequestStatus,
     val requesterName: String = "Needora Member",
     val contactPhone: String = "",
-    val urgency: RequestUrgency = RequestUrgency.HIGH
-)
+    val urgency: RequestUrgency = RequestUrgency.HIGH,
+    val importance: RequestImportance = when (category) {
+        ReliefCategory.RESCUE -> RequestImportance.LIFE_SAFETY
+        ReliefCategory.MEDICAL -> RequestImportance.ESSENTIAL
+        else -> RequestImportance.SUPPORT
+    }
+) {
+    val priorityScore: Int
+        get() {
+            val base = (urgency.weight * 2) + (importance.weight * 2)
+            val groupBonus = when {
+                peopleCount >= 6 -> 2
+                peopleCount >= 3 -> 1
+                else -> 0
+            }
+            return (base + groupBonus).coerceIn(1, 14)
+        }
+
+    val priorityTier: PriorityTier
+        get() = when {
+            urgency == RequestUrgency.CRITICAL || importance == RequestImportance.LIFE_SAFETY || priorityScore >= 11 -> PriorityTier.P1
+            urgency == RequestUrgency.HIGH || importance == RequestImportance.ESSENTIAL || priorityScore >= 7 -> PriorityTier.P2
+            else -> PriorityTier.P3
+        }
+}
 
 data class EmergencyContact(
     val id: String,

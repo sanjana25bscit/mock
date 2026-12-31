@@ -245,6 +245,8 @@ fun NeedoraApp(
                         openReliefDialog = false
                     },
                     onMarkResolved = viewModel::markRequestResolved,
+                    onUpdateStatus = viewModel::updateRequestStatus,
+                    onUpdatePriority = viewModel::updateRequestPriority,
                     onDismissBanner = viewModel::dismissLastRequestBanner,
                     onOpenSheltersClick = { navController.navigate(NeedoraRoute.Shelters.route) },
                     onOpenHotlinesClick = {

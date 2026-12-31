@@ -26,7 +26,9 @@ import com.needora.app.model.PreparednessResource
 import com.needora.app.model.QuickActionCategory
 import com.needora.app.model.ReliefCategory
 import com.needora.app.model.ReliefRequest
+import com.needora.app.model.RequestImportance
 import com.needora.app.model.RequestStatus
+import com.needora.app.model.RequestUrgency
 import com.needora.app.model.ShelterLocation
 import com.needora.app.model.ShelterStatus
 
@@ -164,14 +166,60 @@ object NeedoraRepository {
 
     val initialRequests: List<ReliefRequest> = listOf(
         ReliefRequest(
+            id = "REQ-2045",
+            category = ReliefCategory.RESCUE,
+            title = "Elderly couple stranded on ground floor",
+            location = "East Valley, Riverbank Lane 2",
+            notes = "Water rising near doorway; boat or high-clearance rescue needed.",
+            submittedAgo = "6 min ago",
+            peopleCount = 2,
+            status = RequestStatus.ACTIVE,
+            requesterName = "Arjun Menon",
+            contactPhone = "+91 98451 22019",
+            urgency = RequestUrgency.CRITICAL,
+            importance = RequestImportance.LIFE_SAFETY
+        ),
+        ReliefRequest(
+            id = "REQ-2043",
+            category = ReliefCategory.MEDICAL,
+            title = "Urgent insulin & bandage restock",
+            location = "Indiranagar, 12th Main",
+            notes = "Diabetic patient needs cold-packed insulin and wound dressing.",
+            submittedAgo = "14 min ago",
+            peopleCount = 1,
+            status = RequestStatus.ACTIVE,
+            requesterName = "Meera Krishnan",
+            contactPhone = "+91 99001 44582",
+            urgency = RequestUrgency.HIGH,
+            importance = RequestImportance.ESSENTIAL
+        ),
+        ReliefRequest(
             id = "REQ-2041",
             category = ReliefCategory.FOOD_WATER,
             title = "Clean drinking water kit",
             location = "Indiranagar, Block B",
-            notes = "Family of 3 requesting 10L water & dry rations.",
+            notes = "Family of 4 requesting 15L water & dry rations.",
             submittedAgo = "25 min ago",
-            peopleCount = 3,
-            status = RequestStatus.DISPATCHED
+            peopleCount = 4,
+            status = RequestStatus.DISPATCHED,
+            requesterName = "Sanjana Nair",
+            contactPhone = "+91 98765 43210",
+            urgency = RequestUrgency.STANDARD,
+            importance = RequestImportance.SUPPORT
+        ),
+        ReliefRequest(
+            id = "REQ-2039",
+            category = ReliefCategory.SHELTER,
+            title = "Temporary overnight shelter beds",
+            location = "Koramangala 4th Block",
+            notes = "Family with two young children seeking dry verified shelter.",
+            submittedAgo = "42 min ago",
+            peopleCount = 4,
+            status = RequestStatus.ACTIVE,
+            requesterName = "Priya Shetty",
+            contactPhone = "+91 97412 88310",
+            urgency = RequestUrgency.HIGH,
+            importance = RequestImportance.ESSENTIAL
         ),
         ReliefRequest(
             id = "REQ-2034",
@@ -181,7 +229,11 @@ object NeedoraRepository {
             notes = "Reported to municipal electrical response desk.",
             submittedAgo = "Yesterday",
             peopleCount = 1,
-            status = RequestStatus.RESOLVED
+            status = RequestStatus.RESOLVED,
+            requesterName = "Vikram Rao",
+            contactPhone = "+91 98860 33104",
+            urgency = RequestUrgency.STANDARD,
+            importance = RequestImportance.SUPPORT
         )
     )
 

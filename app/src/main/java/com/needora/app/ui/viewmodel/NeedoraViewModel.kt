@@ -10,6 +10,7 @@ import com.needora.app.model.NeedoraUiState
 import com.needora.app.model.PreparednessItem
 import com.needora.app.model.ReliefCategory
 import com.needora.app.model.ReliefRequest
+import com.needora.app.model.RequestImportance
 import com.needora.app.model.RequestStatus
 import com.needora.app.model.RequestUrgency
 import com.needora.app.model.ShelterFilter
@@ -143,7 +144,12 @@ class NeedoraViewModel : ViewModel() {
         peopleCount: Int = 1,
         requesterName: String = _uiState.value.profile.name,
         contactPhone: String = _uiState.value.profile.phone,
-        urgency: RequestUrgency = if (category == ReliefCategory.RESCUE) RequestUrgency.CRITICAL else RequestUrgency.HIGH
+        urgency: RequestUrgency = if (category == ReliefCategory.RESCUE) RequestUrgency.CRITICAL else RequestUrgency.HIGH,
+        importance: RequestImportance = when (category) {
+            ReliefCategory.RESCUE -> RequestImportance.LIFE_SAFETY
+            ReliefCategory.MEDICAL -> RequestImportance.ESSENTIAL
+            else -> RequestImportance.SUPPORT
+        }
     ): ReliefRequest {
         val request = ReliefRequest(
             id = "REQ-${nextRequestNumber.getAndIncrement()}",
@@ -156,7 +162,8 @@ class NeedoraViewModel : ViewModel() {
             status = RequestStatus.ACTIVE,
             requesterName = requesterName.ifBlank { _uiState.value.profile.name },
             contactPhone = contactPhone.ifBlank { _uiState.value.profile.phone },
-            urgency = urgency
+            urgency = urgency,
+            importance = importance
         )
         _uiState.update { state ->
             state.copy(
@@ -165,6 +172,35 @@ class NeedoraViewModel : ViewModel() {
             )
         }
         return request
+    }
+
+    fun updateRequestPriority(
+        requestId: String,
+        urgency: RequestUrgency,
+        importance: RequestImportance
+    ) {
+        _uiState.update { state ->
+            state.copy(
+                requests = state.requests.map { request ->
+                    if (request.id == requestId) {
+                        request.copy(urgency = urgency, importance = importance)
+                    } else {
+                        request
+                    }
+                }
+            )
+        }
+    }
+
+    fun updateRequestStatus(requestId: String, status: RequestStatus) {
+        _uiState.update { state ->
+            state.copy(
+                requests = state.requests.map { request ->
+                    if (request.id == requestId) request.copy(status = status)
+                    else request
+                }
+            )
+        }
     }
 
     fun markRequestResolved(requestId: String) {
