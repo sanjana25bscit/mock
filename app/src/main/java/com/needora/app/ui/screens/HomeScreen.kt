@@ -16,34 +16,49 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.needora.app.model.AlertSeverity
 import com.needora.app.model.NeedoraUiState
+import com.needora.app.model.PreparednessResource
+import com.needora.app.model.ReliefRequest
+import com.needora.app.model.RequestStatus
 import com.needora.app.ui.components.AlertCard
 import com.needora.app.ui.components.QuickActionTile
+import com.needora.app.ui.components.RequestStatusPill
 import com.needora.app.ui.components.SectionHeader
 import com.needora.app.ui.components.ShelterCard
 import com.needora.app.ui.theme.BlueBright
@@ -67,14 +82,18 @@ fun HomeScreen(
 ) {
     val leadAlert = uiState.alerts.firstOrNull { it.severity == AlertSeverity.CRITICAL }
         ?: uiState.alerts.firstOrNull()
+    val priorityAlerts = uiState.alerts.take(2)
+    val activeRequests = uiState.requests.filter { it.status != RequestStatus.RESOLVED }.take(2)
     val nearbyShelters = uiState.shelters.take(2)
+    val firstName = uiState.profile.name.substringBefore(" ").ifBlank { "there" }
+    var selectedResource by remember { mutableStateOf<PreparednessResource?>(null) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        // Top header bar with location & profile avatar
+        // 1. Header with Greeting, Location & Safety ID Avatar
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -83,8 +102,8 @@ fun HomeScreen(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        text = "Needora",
-                        style = MaterialTheme.typography.headlineLarge,
+                        text = "Hello, $firstName",
+                        style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onBackground
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -125,7 +144,7 @@ fun HomeScreen(
             }
         }
 
-        // Modern Blue & White Hero Command Card
+        // 2. Hero Live Disaster Monitor Card
         item {
             Box(
                 modifier = Modifier
@@ -160,7 +179,7 @@ fun HomeScreen(
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Text(
-                                    text = "LIVE DISASTER MONITOR",
+                                    text = "LIVE DISASTER DASHBOARD",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = Color.White
                                 )
@@ -245,7 +264,7 @@ fun HomeScreen(
             }
         }
 
-        // Clean White Summary Metric Cards
+        // 3. Summary Metric Cards
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -265,14 +284,14 @@ fun HomeScreen(
                 )
                 MetricTile(
                     value = uiState.activeRequestsCount.toString(),
-                    label = "Help Requests",
+                    label = "Relief Requests",
                     accent = Color(0xFF0284C7),
                     modifier = Modifier.weight(1f)
                 )
             }
         }
 
-        // Quick Actions Grid
+        // 4. Quick Actions Grid
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 SectionHeader(title = "Quick actions")
@@ -293,98 +312,176 @@ fun HomeScreen(
             }
         }
 
-        // Family Preparedness Progress Card
+        // 5. Disaster Alerts Section
         item {
-            val done = uiState.checkedPreparednessIds.size
-            val total = uiState.preparednessItems.size
-            val percent = (uiState.preparednessProgress * 100).toInt()
+            SectionHeader(
+                title = "Disaster alerts",
+                actionLabel = "See all (${uiState.alerts.size})",
+                onActionClick = onSeeAllAlertsClick
+            )
+        }
+        items(priorityAlerts, key = { it.id }) { alert ->
+            AlertCard(
+                alert = alert,
+                onClick = { onAlertClick(alert.id) }
+            )
+        }
 
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
-                    .clickable { onQuickActionClick("guides") },
-                shape = RoundedCornerShape(18.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+        // 6. Relief Requests Section
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionHeader(
+                    title = "Relief requests",
+                    actionLabel = "Manage",
+                    onActionClick = { onQuickActionClick("requests") }
+                )
+
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(MaterialTheme.colorScheme.primaryContainer),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.CheckCircle,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                            Column {
-                                Text(
-                                    text = "Emergency kit readiness",
-                                    style = MaterialTheme.typography.titleSmall
-                                )
-                                Text(
-                                    text = "$done of $total essentials packed",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                        if (activeRequests.isEmpty()) {
+                            Text(
+                                text = "No active relief requests right now. Need urgent help or supplies?",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        } else {
+                            activeRequests.forEach { req ->
+                                DashboardRequestRow(
+                                    request = req,
+                                    onClick = { onQuickActionClick("requests") }
                                 )
                             }
                         }
-                        Text(
-                            text = "$percent%",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
+
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Button(
+                                onClick = onSosClick,
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Add,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Submit Request")
+                            }
+                            OutlinedButton(
+                                onClick = { onQuickActionClick("firstaid") },
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text("Hotlines")
+                            }
+                        }
                     }
-                    LinearProgressIndicator(
-                        progress = { uiState.preparednessProgress },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(7.dp)
-                            .clip(RoundedCornerShape(999.dp)),
-                        color = MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.surfaceVariant
-                    )
                 }
             }
         }
 
-        // Priority Alert Preview
-        if (leadAlert != null) {
-            item {
+        // 7. Preparedness Resources Section
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 SectionHeader(
-                    title = "Latest alerts",
-                    actionLabel = "See all",
-                    onActionClick = onSeeAllAlertsClick
+                    title = "Preparedness resources",
+                    actionLabel = "Checklist",
+                    onActionClick = { onQuickActionClick("guides") }
                 )
-            }
-            item {
-                AlertCard(
-                    alert = leadAlert,
-                    onClick = { onAlertClick(leadAlert.id) }
-                )
+
+                // Go-Bag Readiness Card
+                val done = uiState.checkedPreparednessIds.size
+                val total = uiState.preparednessItems.size
+                val percent = (uiState.preparednessProgress * 100).toInt()
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(18.dp))
+                        .clickable { onQuickActionClick("guides") },
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(MaterialTheme.colorScheme.primaryContainer),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.CheckCircle,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                                Column {
+                                    Text(
+                                        text = "Emergency kit readiness",
+                                        style = MaterialTheme.typography.titleSmall
+                                    )
+                                    Text(
+                                        text = "$done of $total essentials packed",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            Text(
+                                text = "$percent%",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        LinearProgressIndicator(
+                            progress = { uiState.preparednessProgress },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(7.dp)
+                                .clip(RoundedCornerShape(999.dp)),
+                            color = MaterialTheme.colorScheme.primary,
+                            trackColor = MaterialTheme.colorScheme.surfaceVariant
+                        )
+                    }
+                }
+
+                // Offline Preparedness Guides Carousel
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(uiState.preparednessResources, key = { it.id }) { resource ->
+                        PreparednessResourceCard(
+                            resource = resource,
+                            onClick = { selectedResource = resource }
+                        )
+                    }
+                }
             }
         }
 
-        // Nearby Open Shelters Preview
+        // 8. Nearby Shelters Preview
         item {
             SectionHeader(
                 title = "Nearby shelters",
@@ -402,6 +499,189 @@ fun HomeScreen(
         }
 
         item { Spacer(modifier = Modifier.height(8.dp)) }
+    }
+
+    // Interactive Offline Safety Guide Reader Dialog
+    selectedResource?.let { guide ->
+        AlertDialog(
+            onDismissRequest = { selectedResource = null },
+            icon = {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(guide.accentColor.copy(alpha = 0.14f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = guide.icon,
+                        contentDescription = null,
+                        tint = guide.accentColor
+                    )
+                }
+            },
+            title = { Text(guide.title) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = guide.summary,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    guide.steps.forEachIndexed { index, step ->
+                        Row(
+                            verticalAlignment = Alignment.Top,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.primaryContainer
+                            ) {
+                                Text(
+                                    text = "${index + 1}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                                )
+                            }
+                            Text(
+                                text = step,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { selectedResource = null }) {
+                    Text("Got it")
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun DashboardRequestRow(
+    request: ReliefRequest,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = request.title,
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "${request.location} · ${request.submittedAgo}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            RequestStatusPill(status = request.status)
+        }
+    }
+}
+
+@Composable
+private fun PreparednessResourceCard(
+    resource: PreparednessResource,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = Modifier
+            .width(210.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        shadowElevation = 1.dp
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(38.dp)
+                        .clip(RoundedCornerShape(11.dp))
+                        .background(resource.accentColor.copy(alpha = 0.12f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = resource.icon,
+                        contentDescription = null,
+                        tint = resource.accentColor,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Rounded.Schedule,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(13.dp)
+                    )
+                    Spacer(modifier = Modifier.width(3.dp))
+                    Text(
+                        text = resource.readTime,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(
+                    text = resource.category,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = resource.accentColor,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = resource.title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = resource.summary,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
     }
 }
 

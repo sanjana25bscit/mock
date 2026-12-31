@@ -79,4 +79,12 @@ class NeedoraViewModelTest {
         assertTrue(needoraOnboardingPages[2].isPriorityPage)
         assertEquals(3, needoraOnboardingPages[2].highlights.size)
     }
+
+    @Test
+    fun dashboard_hasPreparednessResourcesWithSteps() {
+        val vm = NeedoraViewModel()
+        val resources = vm.uiState.value.preparednessResources
+        assertTrue(resources.size >= 4)
+        assertTrue(resources.all { it.steps.isNotEmpty() && it.title.isNotBlank() })
+    }
 }

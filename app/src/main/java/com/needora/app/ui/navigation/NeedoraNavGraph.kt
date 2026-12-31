@@ -176,6 +176,11 @@ fun NeedoraApp(
                                 openHelpRequestDialog = true
                                 navigateTab(NeedoraRoute.Help)
                             }
+                            "requests" -> {
+                                helpInitialTab = 0
+                                openHelpRequestDialog = false
+                                navigateTab(NeedoraRoute.Help)
+                            }
                             "shelters" -> navigateTab(NeedoraRoute.Shelters)
                             "alerts" -> navigateTab(NeedoraRoute.Alerts)
                             "medical", "water", "power" -> {

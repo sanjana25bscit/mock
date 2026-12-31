@@ -1,11 +1,14 @@
 package com.needora.app.data
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.ElectricBolt
+import androidx.compose.material.icons.rounded.Flood
 import androidx.compose.material.icons.rounded.HealthAndSafety
+import androidx.compose.material.icons.rounded.HomeWork
 import androidx.compose.material.icons.rounded.LocalHospital
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.MedicalServices
 import androidx.compose.material.icons.rounded.NightShelter
 import androidx.compose.material.icons.rounded.Sos
 import androidx.compose.material.icons.rounded.WaterDrop
@@ -14,6 +17,7 @@ import com.needora.app.model.AlertSeverity
 import com.needora.app.model.DisasterAlert
 import com.needora.app.model.EmergencyContact
 import com.needora.app.model.PreparednessItem
+import com.needora.app.model.PreparednessResource
 import com.needora.app.model.QuickActionCategory
 import com.needora.app.model.ReliefCategory
 import com.needora.app.model.ReliefRequest
@@ -190,5 +194,66 @@ object NeedoraRepository {
         PreparednessItem("pp_docs", "Waterproof document pouch", "ID cards, medical info, and insurance copies"),
         PreparednessItem("pp_food", "Non-perishable dry rations", "Ready-to-eat meals and baby/pet food"),
         PreparednessItem("pp_plan", "Family meet-up point", "Confirmed safe spot and backup contact number")
+    )
+
+    val preparednessResources: List<PreparednessResource> = listOf(
+        PreparednessResource(
+            id = "res_flood",
+            title = "Flood Evacuation Guide",
+            category = "Flood Safety",
+            readTime = "3 min",
+            summary = "Key steps to evacuate safely when river levels rise or flash flood alerts trigger.",
+            steps = listOf(
+                "Move immediately to higher floors or the nearest verified relief shelter.",
+                "Never walk, swim, or drive through moving floodwater.",
+                "Switch off the main electrical breaker if water enters your building.",
+                "Carry your waterproof ID pouch, drinking water, and charged phone."
+            ),
+            icon = Icons.Rounded.Flood,
+            accentColor = Color(0xFF0284C7)
+        ),
+        PreparednessResource(
+            id = "res_firstaid",
+            title = "Basic First-Aid Protocol",
+            category = "Medical",
+            readTime = "4 min",
+            summary = "Essential actions while waiting for paramedics or emergency medical teams.",
+            steps = listOf(
+                "Check the area is safe before assisting anyone who is injured.",
+                "Apply clean, firm pressure to stop active bleeding.",
+                "Keep the person warm, calm, and seated or lying flat.",
+                "Call 108 or 112 immediately and share exact landmarks."
+            ),
+            icon = Icons.Rounded.MedicalServices,
+            accentColor = Color(0xFFDC2626)
+        ),
+        PreparednessResource(
+            id = "res_quake",
+            title = "Earthquake Safety Steps",
+            category = "Tremor Guide",
+            readTime = "2 min",
+            summary = "Quick muscle-memory guide for indoors and outdoors during shaking.",
+            steps = listOf(
+                "DROP to your hands and knees before the shaking knocks you down.",
+                "COVER your head and neck under a sturdy table away from glass.",
+                "HOLD ON until shaking stops completely, then evacuate via stairs."
+            ),
+            icon = Icons.Rounded.HomeWork,
+            accentColor = Color(0xFF1565C0)
+        ),
+        PreparednessResource(
+            id = "res_power",
+            title = "Outage & Power Safety",
+            category = "Utilities",
+            readTime = "2 min",
+            summary = "Stay safe and conserve battery life during extended storm outages.",
+            steps = listOf(
+                "Use LED flashlights instead of open candles near gas lines.",
+                "Unplug major appliances to protect against sudden power surges.",
+                "Enable battery-saver mode and keep phones reserved for alerts."
+            ),
+            icon = Icons.Rounded.ElectricBolt,
+            accentColor = Color(0xFF2563EB)
+        )
     )
 }

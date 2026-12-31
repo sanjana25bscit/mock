@@ -28,6 +28,7 @@ class NeedoraViewModel : ViewModel() {
             requests = NeedoraRepository.initialRequests,
             emergencyContacts = NeedoraRepository.emergencyContacts,
             preparednessItems = NeedoraRepository.preparednessItems,
+            preparednessResources = NeedoraRepository.preparednessResources,
             checkedPreparednessIds = setOf("pp_water", "pp_kit", "pp_power"),
             savedShelterIds = setOf("sh_civic_01")
         )

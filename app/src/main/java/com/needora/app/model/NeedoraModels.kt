@@ -92,6 +92,17 @@ data class PreparednessItem(
     val subtitle: String
 )
 
+data class PreparednessResource(
+    val id: String,
+    val title: String,
+    val category: String,
+    val readTime: String,
+    val summary: String,
+    val steps: List<String>,
+    val icon: ImageVector,
+    val accentColor: Color
+)
+
 data class UserProfile(
     val name: String,
     val email: String,
@@ -118,6 +129,7 @@ data class NeedoraUiState(
     val requests: List<ReliefRequest> = emptyList(),
     val emergencyContacts: List<EmergencyContact> = emptyList(),
     val preparednessItems: List<PreparednessItem> = emptyList(),
+    val preparednessResources: List<PreparednessResource> = emptyList(),
     val checkedPreparednessIds: Set<String> = emptySet(),
     val savedShelterIds: Set<String> = emptySet(),
     val selectedSeverityFilter: AlertSeverity? = null,
