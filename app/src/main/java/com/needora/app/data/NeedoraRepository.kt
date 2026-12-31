@@ -31,6 +31,7 @@ import com.needora.app.model.RequestStatus
 import com.needora.app.model.RequestUrgency
 import com.needora.app.model.ShelterLocation
 import com.needora.app.model.ShelterStatus
+import com.needora.app.model.StatusUpdateEvent
 
 object NeedoraRepository {
 
@@ -173,11 +174,16 @@ object NeedoraRepository {
             notes = "Water rising near doorway; boat or high-clearance rescue needed.",
             submittedAgo = "6 min ago",
             peopleCount = 2,
-            status = RequestStatus.ACTIVE,
+            status = RequestStatus.IN_REVIEW,
             requesterName = "Arjun Menon",
             contactPhone = "+91 98451 22019",
             urgency = RequestUrgency.CRITICAL,
-            importance = RequestImportance.LIFE_SAFETY
+            importance = RequestImportance.LIFE_SAFETY,
+            lastUpdatedLabel = "2 min ago",
+            statusHistory = listOf(
+                StatusUpdateEvent(RequestStatus.IN_REVIEW, "Assigned to Flood Rescue Desk (Critical)", "2 min ago"),
+                StatusUpdateEvent(RequestStatus.ACTIVE, "Request submitted via Needora SOS", "6 min ago")
+            )
         ),
         ReliefRequest(
             id = "REQ-2043",
@@ -205,7 +211,13 @@ object NeedoraRepository {
             requesterName = "Sanjana Nair",
             contactPhone = "+91 98765 43210",
             urgency = RequestUrgency.MEDIUM,
-            importance = RequestImportance.IMPORTANT
+            importance = RequestImportance.IMPORTANT,
+            lastUpdatedLabel = "8 min ago",
+            statusHistory = listOf(
+                StatusUpdateEvent(RequestStatus.DISPATCHED, "Volunteer van #14 en route with 15L kit", "8 min ago"),
+                StatusUpdateEvent(RequestStatus.IN_REVIEW, "Verified quantity for 4 residents", "17 min ago"),
+                StatusUpdateEvent(RequestStatus.ACTIVE, "Request submitted via Needora", "25 min ago")
+            )
         ),
         ReliefRequest(
             id = "REQ-2039",

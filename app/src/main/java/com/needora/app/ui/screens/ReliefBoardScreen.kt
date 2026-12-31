@@ -111,6 +111,7 @@ fun ReliefBoardScreen(
         if (status == RequestStatus.RESOLVED) onMarkResolved(id)
     },
     onUpdatePriority: (String, RequestUrgency, RequestImportance) -> Unit = { _, _, _ -> },
+    onRequestClick: (String) -> Unit = {},
     onDismissBanner: () -> Unit,
     onOpenSheltersClick: () -> Unit,
     onOpenHotlinesClick: () -> Unit,
@@ -351,6 +352,7 @@ fun ReliefBoardScreen(
                         items(levelRequests, key = { it.id }) { request ->
                             PrioritizedRequestCard(
                                 request = request,
+                                onClick = { onRequestClick(request.id) },
                                 onAdjustPriority = { editingPriorityRequest = request },
                                 onDispatch = { onUpdateStatus(request.id, RequestStatus.DISPATCHED) },
                                 onResolve = { onUpdateStatus(request.id, RequestStatus.RESOLVED) }
@@ -362,6 +364,7 @@ fun ReliefBoardScreen(
                 items(baseFiltered, key = { it.id }) { request ->
                     PrioritizedRequestCard(
                         request = request,
+                        onClick = { onRequestClick(request.id) },
                         onAdjustPriority = { editingPriorityRequest = request },
                         onDispatch = { onUpdateStatus(request.id, RequestStatus.DISPATCHED) },
                         onResolve = { onUpdateStatus(request.id, RequestStatus.RESOLVED) }
@@ -533,6 +536,7 @@ private fun PriorityMeter(level: PriorityLevel) {
 @Composable
 private fun PrioritizedRequestCard(
     request: ReliefRequest,
+    onClick: () -> Unit,
     onAdjustPriority: () -> Unit,
     onDispatch: () -> Unit,
     onResolve: () -> Unit
@@ -541,7 +545,9 @@ private fun PrioritizedRequestCard(
     val uColor = urgencyColor(request.urgency)
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),

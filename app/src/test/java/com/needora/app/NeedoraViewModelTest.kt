@@ -199,4 +199,49 @@ class NeedoraViewModelTest {
         val promoted = vm.uiState.value.requests.first { it.id == low.id }
         assertEquals(PriorityLevel.CRITICAL, promoted.priorityLevel)
     }
+
+    @Test
+    fun requestLifecycle_supportsSubmitViewEditStatusTrackingAndDelete() {
+        val vm = NeedoraViewModel()
+        val created = vm.submitReliefRequest(
+            category = ReliefCategory.MEDICAL,
+            title = "First-aid kit needed",
+            location = "MG Road Block A",
+            notes = "Minor injury dressing",
+            peopleCount = 1,
+            requesterName = "Sanjana Nair",
+            contactPhone = "+91 98765 43210",
+            urgency = RequestUrgency.HIGH,
+            importance = RequestImportance.ESSENTIAL
+        )
+        assertEquals(created.id, vm.getRequestById(created.id)?.id)
+        assertEquals(1, created.statusHistory.size)
+
+        vm.updateReliefRequest(
+            requestId = created.id,
+            category = ReliefCategory.FOOD_WATER,
+            title = "Water and medical kit",
+            location = "MG Road Block B",
+            notes = "Updated for 3 family members",
+            peopleCount = 3,
+            requesterName = "Sanjana Nair",
+            contactPhone = "+91 98765 43210",
+            urgency = RequestUrgency.CRITICAL,
+            importance = RequestImportance.LIFE_SAFETY
+        )
+        val edited = vm.getRequestById(created.id)!!
+        assertEquals("Water and medical kit", edited.title)
+        assertEquals(3, edited.peopleCount)
+        assertEquals(2, edited.statusHistory.size)
+
+        vm.updateRequestStatus(created.id, RequestStatus.IN_REVIEW)
+        vm.updateRequestStatus(created.id, RequestStatus.DISPATCHED)
+        vm.updateRequestStatus(created.id, RequestStatus.RESOLVED)
+        val resolved = vm.getRequestById(created.id)!!
+        assertEquals(RequestStatus.RESOLVED, resolved.status)
+        assertEquals(5, resolved.statusHistory.size)
+
+        vm.deleteReliefRequest(created.id)
+        assertEquals(null, vm.getRequestById(created.id))
+    }
 }

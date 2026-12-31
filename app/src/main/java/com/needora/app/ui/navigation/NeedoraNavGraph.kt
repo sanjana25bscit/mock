@@ -49,6 +49,7 @@ import com.needora.app.ui.screens.HomeScreen
 import com.needora.app.ui.screens.LearnScreen
 import com.needora.app.ui.screens.ProfileScreen
 import com.needora.app.ui.screens.ReliefBoardScreen
+import com.needora.app.ui.screens.ReliefRequestDetailScreen
 import com.needora.app.ui.screens.ReliefRequestFormScreen
 import com.needora.app.ui.screens.ShelterDetailScreen
 import com.needora.app.ui.screens.SheltersScreen
@@ -64,9 +65,14 @@ sealed class NeedoraRoute(val route: String) {
     data object Shelters : NeedoraRoute("shelters")
     data object Help : NeedoraRoute("help")
     data object Checklist : NeedoraRoute("checklist")
-    data object ReliefRequestForm : NeedoraRoute("relief_form?category={category}") {
+    data object ReliefRequestForm : NeedoraRoute("relief_form?category={category}&requestId={requestId}") {
         fun createRoute(category: ReliefCategory = ReliefCategory.MEDICAL) =
-            "relief_form?category=${category.name}"
+            "relief_form?category=${category.name}&requestId="
+        fun editRoute(requestId: String) =
+            "relief_form?category=${ReliefCategory.MEDICAL.name}&requestId=$requestId"
+    }
+    data object ReliefRequestDetail : NeedoraRoute("relief_detail/{requestId}") {
+        fun createRoute(requestId: String) = "relief_detail/$requestId"
     }
     data object AlertDetail : NeedoraRoute("alert/{alertId}") {
         fun createRoute(alertId: String) = "alert/$alertId"
@@ -226,6 +232,9 @@ fun NeedoraApp(
                         navController.navigate(NeedoraRoute.DisasterCategoryDetail.createRoute(categoryId))
                     },
                     onBookmarkShelterClick = viewModel::toggleSavedShelter,
+                    onRequestClick = { requestId ->
+                        navController.navigate(NeedoraRoute.ReliefRequestDetail.createRoute(requestId))
+                    },
                     onProfileClick = { navigateTab(NeedoraRoute.Profile) },
                     onSosClick = {
                         navController.navigate(NeedoraRoute.ReliefRequestForm.createRoute(ReliefCategory.MEDICAL))
@@ -247,6 +256,9 @@ fun NeedoraApp(
                     onMarkResolved = viewModel::markRequestResolved,
                     onUpdateStatus = viewModel::updateRequestStatus,
                     onUpdatePriority = viewModel::updateRequestPriority,
+                    onRequestClick = { requestId ->
+                        navController.navigate(NeedoraRoute.ReliefRequestDetail.createRoute(requestId))
+                    },
                     onDismissBanner = viewModel::dismissLastRequestBanner,
                     onOpenSheltersClick = { navController.navigate(NeedoraRoute.Shelters.route) },
                     onOpenHotlinesClick = {
@@ -395,31 +407,87 @@ fun NeedoraApp(
                     navArgument("category") {
                         type = NavType.StringType
                         defaultValue = ReliefCategory.MEDICAL.name
+                    },
+                    navArgument("requestId") {
+                        type = NavType.StringType
+                        defaultValue = ""
                     }
                 )
             ) { entry ->
                 val catName = entry.arguments?.getString("category")
-                val initialCategory = ReliefCategory.entries.firstOrNull { it.name == catName }
+                val requestId = entry.arguments?.getString("requestId").orEmpty()
+                val editingRequest = if (requestId.isNotEmpty()) viewModel.getRequestById(requestId) else null
+                val initialCategory = editingRequest?.category
+                    ?: ReliefCategory.entries.firstOrNull { it.name == catName }
                     ?: ReliefCategory.MEDICAL
                 ReliefRequestFormScreen(
                     uiState = uiState,
                     initialCategory = initialCategory,
+                    editingRequest = editingRequest,
                     onBackClick = { navController.popBackStack() },
                     onSubmit = { category, title, location, notes, count, name, phone, urgency ->
-                        viewModel.submitReliefRequest(
-                            category = category,
-                            title = title,
-                            location = location,
-                            notes = notes,
-                            peopleCount = count,
-                            requesterName = name,
-                            contactPhone = phone,
-                            urgency = urgency
-                        )
-                        navController.popBackStack()
-                        navigateTab(NeedoraRoute.ReliefBoard)
+                        val importance = when (category) {
+                            ReliefCategory.RESCUE -> com.needora.app.model.RequestImportance.LIFE_SAFETY
+                            ReliefCategory.MEDICAL -> com.needora.app.model.RequestImportance.ESSENTIAL
+                            ReliefCategory.SHELTER, ReliefCategory.FOOD_WATER -> com.needora.app.model.RequestImportance.IMPORTANT
+                            ReliefCategory.POWER -> com.needora.app.model.RequestImportance.SUPPORT
+                        }
+                        if (editingRequest != null) {
+                            viewModel.updateReliefRequest(
+                                requestId = editingRequest.id,
+                                category = category,
+                                title = title,
+                                location = location,
+                                notes = notes,
+                                peopleCount = count,
+                                requesterName = name,
+                                contactPhone = phone,
+                                urgency = urgency,
+                                importance = importance
+                            )
+                            navController.popBackStack()
+                        } else {
+                            viewModel.submitReliefRequest(
+                                category = category,
+                                title = title,
+                                location = location,
+                                notes = notes,
+                                peopleCount = count,
+                                requesterName = name,
+                                contactPhone = phone,
+                                urgency = urgency,
+                                importance = importance
+                            )
+                            navController.popBackStack()
+                            navigateTab(NeedoraRoute.ReliefBoard)
+                        }
                     }
                 )
+            }
+
+            composable(
+                route = NeedoraRoute.ReliefRequestDetail.route,
+                arguments = listOf(navArgument("requestId") { type = NavType.StringType })
+            ) { entry ->
+                val requestId = entry.arguments?.getString("requestId").orEmpty()
+                val request = uiState.requests.find { it.id == requestId }
+                if (request != null) {
+                    ReliefRequestDetailScreen(
+                        request = request,
+                        onBackClick = { navController.popBackStack() },
+                        onEditClick = {
+                            navController.navigate(NeedoraRoute.ReliefRequestForm.editRoute(request.id))
+                        },
+                        onDeleteClick = {
+                            viewModel.deleteReliefRequest(request.id)
+                            navController.popBackStack()
+                        },
+                        onStatusChange = { newStatus ->
+                            viewModel.updateRequestStatus(request.id, newStatus)
+                        },
+                        onCallRequester = dialNumber
+                    )
+                }
             }
 
             composable(

@@ -62,11 +62,26 @@ enum class ReliefCategory(val label: String) {
     POWER("Power Outage")
 }
 
-enum class RequestStatus(val label: String) {
-    ACTIVE("Active"),
-    DISPATCHED("Dispatched"),
-    RESOLVED("Resolved")
+enum class RequestStatus(val label: String, val stepIndex: Int) {
+    ACTIVE("Submitted", 0),
+    IN_REVIEW("In Review", 1),
+    DISPATCHED("Dispatched", 2),
+    RESOLVED("Resolved", 3);
+
+    val next: RequestStatus?
+        get() = when (this) {
+            ACTIVE -> IN_REVIEW
+            IN_REVIEW -> DISPATCHED
+            DISPATCHED -> RESOLVED
+            RESOLVED -> null
+        }
 }
+
+data class StatusUpdateEvent(
+    val status: RequestStatus,
+    val note: String,
+    val timestamp: String
+)
 
 enum class RequestUrgency(val label: String, val weight: Int) {
     CRITICAL("Critical", 4),
@@ -110,7 +125,11 @@ data class ReliefRequest(
         ReliefCategory.MEDICAL -> RequestImportance.ESSENTIAL
         ReliefCategory.SHELTER, ReliefCategory.FOOD_WATER -> RequestImportance.IMPORTANT
         ReliefCategory.POWER -> RequestImportance.SUPPORT
-    }
+    },
+    val lastUpdatedLabel: String = submittedAgo,
+    val statusHistory: List<StatusUpdateEvent> = listOf(
+        StatusUpdateEvent(status, "Request logged on Needora", submittedAgo)
+    )
 ) {
     val priorityScore: Int
         get() {

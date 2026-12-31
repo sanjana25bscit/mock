@@ -27,7 +27,7 @@ A modern native Android application built with **Kotlin**, **Jetpack Compose**, 
 - **5-Tab Bottom Navigation:** Quick switching across **Home**, **Relief Board**, **Learn**, **Activities**, and **Profile** with live badges for active relief requests and critical alerts.
 - **Disaster Categories & Playbooks:** Dedicated **Flood**, **Earthquake**, **Cyclone**, **Fire**, and **Landslide** cards on **Home** and **Learn** opening a full detail screen (`DisasterCategoryDetailScreen.kt`) with warning signs, step-by-step during/after guidance, essential kit chips, one-tap helpline dial, and relief request shortcut.
 - **Relief Request Prioritization Board:** 4-level **Critical**, **High**, **Medium**, and **Low** classification (`ReliefBoardScreen.kt`) with color-coded edge strips, icon priority badges, 4-segment visual meter bars, live **Urgency × Importance** score (`Score/10`), **Grouped vs. Ranked** toggle, interactive **Adjust Priority** dialog, **Dispatch** / **Resolve** actions, and shortcuts to **Shelters** and **Hotlines**.
-- **Relief Request Form & Pre-Submission Validation:** Dedicated form (`ReliefRequestFormScreen.kt`) for **Medical Help**, **Shelter**, **Food & Water**, **Rescue / SOS**, and **Power Support** with missing-detail detection (`ReliefRequestValidator.kt`), live readiness status bar, auto-scroll **Incomplete request** summary banner listing every missing field, required situation details for **Critical/Rescue** requests, and quick-dialog validation.
+- **Request Submission, Viewing, Editing & Status Tracking:** Full CRUD workflow — submit via the validated form, tap any request card on **Home** or **Prioritization Board** to view (`ReliefRequestDetailScreen.kt`), edit all fields inline via edit mode (`ReliefRequestFormScreen.kt`), delete with confirmation, track progress across **`Submitted` → `In Review` → `Dispatched` → `Resolved`**, call the requester directly, and inspect the timestamped **Activity Timeline**.
 - **Learn & Prepare:** Readiness score card, 6 **Illustrated Prevention & Safety Guides** (`SafetyIllustrations.kt`) with custom Compose vector artwork, plain-English prevention tips, numbered quick action steps, and an inline checklist preview.
 - **Interactive Emergency Checklist:** Dedicated screen (`ChecklistScreen.kt`) with animated circular completion ring, per-category progress bars (`Water & Food`, `First Aid & Meds`, `IDs & Contacts`, `Tools & Safety`), status/group filters, custom item add/delete, **Check all**, **Reset** dialog, and persistent storage (`ChecklistPreferences.kt`).
 - **Activities:** Chronological activity feed combining live disaster alerts, relief request updates, saved shelters, and checklist readiness milestones.
@@ -54,7 +54,7 @@ app/src/main/java/com/needora/app/
     components/
       NeedoraComponents.kt
       SafetyIllustrations.kt
-    screens/ (Splash, Onboarding, Auth, Home, ReliefBoard, ReliefRequestForm, Learn, Activities, Profile, Checklist, DisasterCategoryDetail, Alerts, AlertDetail, Shelters, ShelterDetail, Help)
+    screens/ (Splash, Onboarding, Auth, Home, ReliefBoard, ReliefRequestForm, ReliefRequestDetail, Learn, Activities, Profile, Checklist, DisasterCategoryDetail, Alerts, AlertDetail, Shelters, ShelterDetail, Help)
 app/src/test/java/com/needora/app/
   AuthValidatorTest.kt
   NeedoraViewModelTest.kt

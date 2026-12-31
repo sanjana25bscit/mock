@@ -143,6 +143,7 @@ fun ShelterStatusPill(status: ShelterStatus) {
 fun RequestStatusPill(status: RequestStatus) {
     val color = when (status) {
         RequestStatus.ACTIVE -> MaterialTheme.colorScheme.primary
+        RequestStatus.IN_REVIEW -> Color(0xFF0284C7)
         RequestStatus.DISPATCHED -> StatusWarning
         RequestStatus.RESOLVED -> StatusSafe
     }

@@ -79,6 +79,7 @@ fun HomeScreen(
     onShelterClick: (String) -> Unit,
     onCategoryClick: (String) -> Unit = {},
     onBookmarkShelterClick: (String) -> Unit,
+    onRequestClick: (String) -> Unit = {},
     onProfileClick: () -> Unit,
     onSosClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -378,7 +379,7 @@ fun HomeScreen(
                             activeRequests.forEach { req ->
                                 DashboardRequestRow(
                                     request = req,
-                                    onClick = { onQuickActionClick("requests") }
+                                    onClick = { onRequestClick(req.id) }
                                 )
                             }
                         }

@@ -15,6 +15,7 @@ import com.needora.app.model.RequestStatus
 import com.needora.app.model.RequestUrgency
 import com.needora.app.model.ShelterFilter
 import com.needora.app.model.ShelterLocation
+import com.needora.app.model.StatusUpdateEvent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -50,6 +51,9 @@ class NeedoraViewModel : ViewModel() {
 
     fun getDisasterCategoryById(categoryId: String): DisasterCategoryInfo? =
         _uiState.value.disasterCategories.find { it.id == categoryId }
+
+    fun getRequestById(requestId: String): ReliefRequest? =
+        _uiState.value.requests.find { it.id == requestId }
 
     fun selectSeverityFilter(severity: AlertSeverity?) {
         _uiState.update { it.copy(selectedSeverityFilter = severity) }
@@ -163,7 +167,11 @@ class NeedoraViewModel : ViewModel() {
             requesterName = requesterName.ifBlank { _uiState.value.profile.name },
             contactPhone = contactPhone.ifBlank { _uiState.value.profile.phone },
             urgency = urgency,
-            importance = importance
+            importance = importance,
+            lastUpdatedLabel = "Just now",
+            statusHistory = listOf(
+                StatusUpdateEvent(RequestStatus.ACTIVE, "Request submitted and scored (${urgency.label} / ${importance.label})", "Just now")
+            )
         )
         _uiState.update { state ->
             state.copy(
@@ -172,6 +180,59 @@ class NeedoraViewModel : ViewModel() {
             )
         }
         return request
+    }
+
+    fun updateReliefRequest(
+        requestId: String,
+        category: ReliefCategory,
+        title: String,
+        location: String,
+        notes: String,
+        peopleCount: Int,
+        requesterName: String,
+        contactPhone: String,
+        urgency: RequestUrgency,
+        importance: RequestImportance
+    ): ReliefRequest? {
+        var updatedItem: ReliefRequest? = null
+        _uiState.update { state ->
+            state.copy(
+                requests = state.requests.map { request ->
+                    if (request.id == requestId) {
+                        val event = StatusUpdateEvent(
+                            status = request.status,
+                            note = "Details updated (${category.label}, $peopleCount people, ${urgency.label})",
+                            timestamp = "Just now"
+                        )
+                        request.copy(
+                            category = category,
+                            title = title.trim().ifBlank { request.title },
+                            location = location.trim().ifBlank { request.location },
+                            notes = notes.trim(),
+                            peopleCount = peopleCount.coerceAtLeast(1),
+                            requesterName = requesterName.trim().ifBlank { request.requesterName },
+                            contactPhone = contactPhone.trim().ifBlank { request.contactPhone },
+                            urgency = urgency,
+                            importance = importance,
+                            lastUpdatedLabel = "Just now",
+                            statusHistory = listOf(event) + request.statusHistory
+                        ).also { updatedItem = it }
+                    } else {
+                        request
+                    }
+                }
+            )
+        }
+        return updatedItem
+    }
+
+    fun deleteReliefRequest(requestId: String) {
+        _uiState.update { state ->
+            state.copy(
+                requests = state.requests.filterNot { it.id == requestId },
+                lastRequestId = if (state.lastRequestId == requestId) null else state.lastRequestId
+            )
+        }
     }
 
     fun updateRequestPriority(
@@ -183,7 +244,17 @@ class NeedoraViewModel : ViewModel() {
             state.copy(
                 requests = state.requests.map { request ->
                     if (request.id == requestId) {
-                        request.copy(urgency = urgency, importance = importance)
+                        val event = StatusUpdateEvent(
+                            status = request.status,
+                            note = "Priority updated to ${urgency.label} / ${importance.label}",
+                            timestamp = "Just now"
+                        )
+                        request.copy(
+                            urgency = urgency,
+                            importance = importance,
+                            lastUpdatedLabel = "Just now",
+                            statusHistory = listOf(event) + request.statusHistory
+                        )
                     } else {
                         request
                     }
@@ -192,26 +263,28 @@ class NeedoraViewModel : ViewModel() {
         }
     }
 
-    fun updateRequestStatus(requestId: String, status: RequestStatus) {
+    fun updateRequestStatus(requestId: String, status: RequestStatus, note: String? = null) {
         _uiState.update { state ->
             state.copy(
                 requests = state.requests.map { request ->
-                    if (request.id == requestId) request.copy(status = status)
-                    else request
+                    if (request.id == requestId) {
+                        val eventNote = note ?: "Status changed to ${status.label}"
+                        val event = StatusUpdateEvent(status = status, note = eventNote, timestamp = "Just now")
+                        request.copy(
+                            status = status,
+                            lastUpdatedLabel = "Just now",
+                            statusHistory = listOf(event) + request.statusHistory
+                        )
+                    } else {
+                        request
+                    }
                 }
             )
         }
     }
 
     fun markRequestResolved(requestId: String) {
-        _uiState.update { state ->
-            state.copy(
-                requests = state.requests.map { request ->
-                    if (request.id == requestId) request.copy(status = RequestStatus.RESOLVED)
-                    else request
-                }
-            )
-        }
+        updateRequestStatus(requestId, RequestStatus.RESOLVED, "Marked resolved by requester")
     }
 
     fun dismissLastRequestBanner() {

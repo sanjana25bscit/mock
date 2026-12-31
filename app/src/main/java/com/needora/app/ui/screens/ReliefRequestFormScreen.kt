@@ -68,6 +68,7 @@ import com.needora.app.data.ReliefFormErrors
 import com.needora.app.data.ReliefRequestValidator
 import com.needora.app.model.NeedoraUiState
 import com.needora.app.model.ReliefCategory
+import com.needora.app.model.ReliefRequest
 import com.needora.app.model.RequestUrgency
 import com.needora.app.ui.theme.BluePrimary
 import com.needora.app.ui.theme.StatusCritical
@@ -124,6 +125,7 @@ private val reliefFormCategories = listOf(
 fun ReliefRequestFormScreen(
     uiState: NeedoraUiState,
     initialCategory: ReliefCategory = ReliefCategory.MEDICAL,
+    editingRequest: ReliefRequest? = null,
     onBackClick: () -> Unit,
     onSubmit: (
         category: ReliefCategory,
@@ -136,10 +138,13 @@ fun ReliefRequestFormScreen(
         urgency: RequestUrgency
     ) -> Unit
 ) {
-    var selectedCategory by remember(initialCategory) { mutableStateOf(initialCategory) }
-    var urgency by remember(initialCategory) {
+    val isEditMode = editingRequest != null
+    var selectedCategory by remember(editingRequest?.id, initialCategory) {
+        mutableStateOf(editingRequest?.category ?: initialCategory)
+    }
+    var urgency by remember(editingRequest?.id, initialCategory) {
         mutableStateOf(
-            when (initialCategory) {
+            editingRequest?.urgency ?: when (initialCategory) {
                 ReliefCategory.RESCUE -> RequestUrgency.CRITICAL
                 ReliefCategory.MEDICAL -> RequestUrgency.HIGH
                 ReliefCategory.SHELTER, ReliefCategory.FOOD_WATER -> RequestUrgency.MEDIUM
@@ -147,12 +152,18 @@ fun ReliefRequestFormScreen(
             }
         )
     }
-    var requesterName by remember { mutableStateOf(uiState.profile.name) }
-    var contactPhone by remember { mutableStateOf(uiState.profile.phone) }
-    var location by remember { mutableStateOf(uiState.profile.primaryAddress) }
-    var title by remember { mutableStateOf("") }
-    var notes by remember { mutableStateOf("") }
-    var peopleCount by remember { mutableIntStateOf(1) }
+    var requesterName by remember(editingRequest?.id) {
+        mutableStateOf(editingRequest?.requesterName ?: uiState.profile.name)
+    }
+    var contactPhone by remember(editingRequest?.id) {
+        mutableStateOf(editingRequest?.contactPhone?.ifBlank { uiState.profile.phone } ?: uiState.profile.phone)
+    }
+    var location by remember(editingRequest?.id) {
+        mutableStateOf(editingRequest?.location ?: uiState.profile.primaryAddress)
+    }
+    var title by remember(editingRequest?.id) { mutableStateOf(editingRequest?.title.orEmpty()) }
+    var notes by remember(editingRequest?.id) { mutableStateOf(editingRequest?.notes.orEmpty()) }
+    var peopleCount by remember(editingRequest?.id) { mutableIntStateOf(editingRequest?.peopleCount ?: 1) }
     var errors by remember { mutableStateOf(ReliefFormErrors()) }
     var attemptedSubmit by remember { mutableStateOf(false) }
 
@@ -219,7 +230,7 @@ fun ReliefRequestFormScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Request Relief Help") },
+                title = { Text(if (isEditMode) "Edit ${editingRequest.id}" else "Request Relief Help") },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
@@ -270,7 +281,10 @@ fun ReliefRequestFormScreen(
                     ) {
                         Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Submit ${selectedCategory.label} Request", style = MaterialTheme.typography.labelLarge)
+                        Text(
+                            text = if (isEditMode) "Save Changes" else "Submit ${selectedCategory.label} Request",
+                            style = MaterialTheme.typography.labelLarge
+                        )
                     }
                 }
             }
