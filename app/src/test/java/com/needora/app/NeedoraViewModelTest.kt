@@ -97,4 +97,23 @@ class NeedoraViewModelTest {
             labels
         )
     }
+
+    @Test
+    fun disasterCategories_includeAllFiveRequiredHazards() {
+        val vm = NeedoraViewModel()
+        val categories = vm.uiState.value.disasterCategories
+        assertEquals(
+            listOf("Flood", "Earthquake", "Cyclone", "Fire", "Landslide"),
+            categories.map { it.name }
+        )
+        assertTrue(
+            categories.all {
+                it.warningSigns.isNotEmpty() &&
+                    it.duringSteps.isNotEmpty() &&
+                    it.afterSteps.isNotEmpty() &&
+                    it.essentials.isNotEmpty() &&
+                    it.helpline.isNotBlank()
+            }
+        )
+    }
 }

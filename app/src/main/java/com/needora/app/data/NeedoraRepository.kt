@@ -2,19 +2,23 @@ package com.needora.app.data
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.ElectricBolt
 import androidx.compose.material.icons.rounded.Flood
 import androidx.compose.material.icons.rounded.HealthAndSafety
 import androidx.compose.material.icons.rounded.HomeWork
+import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.LocalHospital
 import androidx.compose.material.icons.rounded.MedicalServices
 import androidx.compose.material.icons.rounded.NightShelter
 import androidx.compose.material.icons.rounded.Sos
+import androidx.compose.material.icons.rounded.Terrain
 import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.ui.graphics.Color
 import com.needora.app.model.AlertSeverity
 import com.needora.app.model.DisasterAlert
+import com.needora.app.model.DisasterCategoryInfo
 import com.needora.app.model.EmergencyContact
 import com.needora.app.model.PreparednessItem
 import com.needora.app.model.PreparednessResource
@@ -254,6 +258,144 @@ object NeedoraRepository {
             ),
             icon = Icons.Rounded.ElectricBolt,
             accentColor = Color(0xFF2563EB)
+        )
+    )
+
+    val disasterCategories: List<DisasterCategoryInfo> = listOf(
+        DisasterCategoryInfo(
+            id = "cat_flood",
+            name = "Flood",
+            tagline = "Rising water & flash flood safety",
+            riskBadge = "High Risk",
+            overview = "Floods occur rapidly during intense rainfall, dam releases, or blocked drainage. Early movement to higher ground saves lives.",
+            warningSigns = listOf(
+                "Continuous heavy rainfall or upstream storm warnings",
+                "Rapidly rising streams, drains, or muddy water pooling on streets",
+                "Official flash flood watches from local disaster authorities"
+            ),
+            duringSteps = listOf(
+                "Move immediately to higher floors or verified safe shelters.",
+                "Never walk, swim, or drive through moving floodwater.",
+                "Switch off main electricity and gas valves if water enters indoors.",
+                "Keep emergency kits, IDs, and phones inside waterproof pouches."
+            ),
+            afterSteps = listOf(
+                "Avoid standing water that may hide live wires or sharp debris.",
+                "Boil or purify drinking water until municipal supply is cleared.",
+                "Document structural damage and disinfect wet surfaces."
+            ),
+            essentials = listOf("Waterproof pouch", "Drinking water", "Flashlight", "Rubber boots", "Power bank"),
+            helpline = "1077",
+            icon = Icons.Rounded.Flood,
+            accentColor = Color(0xFF0284C7)
+        ),
+        DisasterCategoryInfo(
+            id = "cat_earthquake",
+            name = "Earthquake",
+            tagline = "Drop, cover & hold on protocol",
+            riskBadge = "Sudden Event",
+            overview = "Earthquakes strike without warning. Knowing how to protect your head and avoid falling debris is the safest response.",
+            warningSigns = listOf(
+                "Sudden ground shaking, rumbling, or swaying fixtures",
+                "Rattling windows, doors, and unstable shelves",
+                "Aftershocks may follow the main tremor within minutes or hours"
+            ),
+            duringSteps = listOf(
+                "DROP onto your hands and knees immediately.",
+                "COVER your head and neck under a sturdy table away from glass.",
+                "HOLD ON until all shaking stops completely.",
+                "Do not use elevators; evacuate via stairs if structural cracks appear."
+            ),
+            afterSteps = listOf(
+                "Check yourself and family for injuries; give basic first aid.",
+                "Stay clear of damaged buildings, leaning poles, and gas leaks.",
+                "Expect aftershocks and keep emergency shoes near your bed."
+            ),
+            essentials = listOf("Whistle", "First-aid kit", "Sturdy shoes", "Torch & batteries", "Copies of ID"),
+            helpline = "112",
+            icon = Icons.Rounded.HomeWork,
+            accentColor = Color(0xFF1565C0)
+        ),
+        DisasterCategoryInfo(
+            id = "cat_cyclone",
+            name = "Cyclone",
+            tagline = "High winds, surge & storm prep",
+            riskBadge = "Weather Alert",
+            overview = "Cyclones bring destructive winds, heavy downpours, and coastal storm surges. Early shelter and securing structures reduce harm.",
+            warningSigns = listOf(
+                "Falling barometric pressure and official cyclone landfall bulletins",
+                "Sustained strong gusts, dark towering clouds, and heavy rain bands",
+                "Sudden tidal rise or rough surf near coastal areas"
+            ),
+            duringSteps = listOf(
+                "Stay indoors away from windows, skylights, and weak roofing.",
+                "Reinforce doors, unplug appliances, and fill clean water containers.",
+                "Follow evacuation orders early if you live in low-lying or coastal zones.",
+                "Do not venture outside during the calm 'eye' of the storm."
+            ),
+            afterSteps = listOf(
+                "Wait for official all-clear before leaving your home or shelter.",
+                "Stay far away from downed power lines and flooded roads.",
+                "Check neighbors, elders, and report blocked routes via Needora."
+            ),
+            essentials = listOf("Battery radio", "3-day water", "Dry rations", "Charged phone", "Rain gear"),
+            helpline = "1077",
+            icon = Icons.Rounded.Air,
+            accentColor = Color(0xFF0891B2)
+        ),
+        DisasterCategoryInfo(
+            id = "cat_fire",
+            name = "Fire",
+            tagline = "Evacuation, smoke & burn response",
+            riskBadge = "Critical",
+            overview = "Fires spread in seconds and produce toxic smoke. Low-crawl evacuation, working alarms, and quick calling of 101 save lives.",
+            warningSigns = listOf(
+                "Smoke smell, flickering sparks, overheating wiring, or burning odors",
+                "Activated smoke detectors or unusually warm interior doors",
+                "Rapidly darkening ceilings or visible flames"
+            ),
+            duringSteps = listOf(
+                "Alert everyone around you and evacuate via the nearest safe exit.",
+                "Stay low beneath smoke where the air is cooler and cleaner.",
+                "Test closed doors with the back of your hand before opening.",
+                "Call 101 (Fire & Rescue) only after you are safely outside."
+            ),
+            afterSteps = listOf(
+                "Never re-enter a burned structure until fire officials approve.",
+                "Cool minor burns under clean running water for 10–15 minutes.",
+                "Seek immediate medical care for smoke inhalation or severe burns."
+            ),
+            essentials = listOf("Fire extinguisher", "Smoke mask", "First-aid burn gel", "Emergency rope", "Flashlight"),
+            helpline = "101",
+            icon = Icons.Rounded.LocalFireDepartment,
+            accentColor = Color(0xFFDC2626)
+        ),
+        DisasterCategoryInfo(
+            id = "cat_landslide",
+            name = "Landslide",
+            tagline = "Slope failure & debris flow safety",
+            riskBadge = "Terrain Alert",
+            overview = "Landslides and mudflows occur on steep slopes after prolonged rain, earthquakes, or excavation. Moving quickly perpendicular to flow is vital.",
+            warningSigns = listOf(
+                "New cracks in walls, pavements, retaining structures, or hillsides",
+                "Tilting trees, fences, or utility poles along sloped ground",
+                "Muddy water suddenly gushing from springs or rumbling sounds uphill"
+            ),
+            duringSteps = listOf(
+                "Move rapidly away from the path of sliding soil, rocks, or mud.",
+                "Evacuate uphill or sideways perpendicular to the debris flow.",
+                "Alert neighbors below the slope immediately by phone or whistle.",
+                "Do not stop to collect belongings or drive across unstable roads."
+            ),
+            afterSteps = listOf(
+                "Stay clear of the slide area; secondary slides often follow.",
+                "Report damaged bridges, gas lines, and stranded families.",
+                "Have qualified engineers inspect slopes and foundations before returning."
+            ),
+            essentials = listOf("Whistle", "Helmet / cap", "Emergency cash", "Torch", "First-aid kit"),
+            helpline = "1077",
+            icon = Icons.Rounded.Terrain,
+            accentColor = Color(0xFFD97706)
         )
     )
 }

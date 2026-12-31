@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.needora.app.model.DisasterCategoryInfo
 import com.needora.app.model.NeedoraUiState
 import com.needora.app.model.PreparednessResource
 import com.needora.app.ui.components.SectionHeader
@@ -56,6 +57,7 @@ import com.needora.app.ui.theme.BlueMid
 fun LearnScreen(
     uiState: NeedoraUiState,
     onTogglePreparedness: (String) -> Unit,
+    onCategoryClick: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val categories = remember(uiState.preparednessResources) {
@@ -141,6 +143,17 @@ fun LearnScreen(
                     )
                 }
             }
+        }
+
+        item {
+            SectionHeader(title = "Disaster categories")
+        }
+
+        items(uiState.disasterCategories, key = { it.id }) { category ->
+            DisasterCategoryRowCard(
+                category = category,
+                onClick = { onCategoryClick(category.id) }
+            )
         }
 
         item {
@@ -326,5 +339,71 @@ fun LearnScreen(
                 }
             }
         )
+    }
+}
+
+@Composable
+private fun DisasterCategoryRowCard(
+    category: DisasterCategoryInfo,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        shadowElevation = 1.dp
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(category.accentColor.copy(alpha = 0.13f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = category.icon,
+                    contentDescription = category.name,
+                    tint = category.accentColor,
+                    modifier = Modifier.size(23.dp)
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = category.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = category.tagline,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Surface(
+                shape = RoundedCornerShape(999.dp),
+                color = category.accentColor.copy(alpha = 0.12f)
+            ) {
+                Text(
+                    text = category.riskBadge,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = category.accentColor,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                )
+            }
+        }
     }
 }

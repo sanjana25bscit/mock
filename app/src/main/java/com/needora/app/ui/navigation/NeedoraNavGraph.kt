@@ -42,6 +42,7 @@ import com.needora.app.model.ReliefCategory
 import com.needora.app.ui.screens.ActivitiesScreen
 import com.needora.app.ui.screens.AlertDetailScreen
 import com.needora.app.ui.screens.AlertsScreen
+import com.needora.app.ui.screens.DisasterCategoryDetailScreen
 import com.needora.app.ui.screens.HelpScreen
 import com.needora.app.ui.screens.HomeScreen
 import com.needora.app.ui.screens.LearnScreen
@@ -65,6 +66,9 @@ sealed class NeedoraRoute(val route: String) {
     }
     data object ShelterDetail : NeedoraRoute("shelter/{shelterId}") {
         fun createRoute(shelterId: String) = "shelter/$shelterId"
+    }
+    data object DisasterCategoryDetail : NeedoraRoute("disaster/{categoryId}") {
+        fun createRoute(categoryId: String) = "disaster/$categoryId"
     }
 }
 
@@ -211,6 +215,9 @@ fun NeedoraApp(
                     onShelterClick = { shelterId ->
                         navController.navigate(NeedoraRoute.ShelterDetail.createRoute(shelterId))
                     },
+                    onCategoryClick = { categoryId ->
+                        navController.navigate(NeedoraRoute.DisasterCategoryDetail.createRoute(categoryId))
+                    },
                     onBookmarkShelterClick = viewModel::toggleSavedShelter,
                     onProfileClick = { navigateTab(NeedoraRoute.Profile) },
                     onSosClick = {
@@ -241,7 +248,10 @@ fun NeedoraApp(
             composable(NeedoraRoute.Learn.route) {
                 LearnScreen(
                     uiState = uiState,
-                    onTogglePreparedness = viewModel::togglePreparednessItem
+                    onTogglePreparedness = viewModel::togglePreparednessItem,
+                    onCategoryClick = { categoryId ->
+                        navController.navigate(NeedoraRoute.DisasterCategoryDetail.createRoute(categoryId))
+                    }
                 )
             }
 
@@ -345,6 +355,25 @@ fun NeedoraApp(
                                 peopleCount = 1
                             )
                             openReliefDialog = false
+                            navigateTab(NeedoraRoute.ReliefBoard)
+                        }
+                    )
+                }
+            }
+
+            composable(
+                route = NeedoraRoute.DisasterCategoryDetail.route,
+                arguments = listOf(navArgument("categoryId") { type = NavType.StringType })
+            ) { entry ->
+                val categoryId = entry.arguments?.getString("categoryId").orEmpty()
+                val category = viewModel.getDisasterCategoryById(categoryId)
+                if (category != null) {
+                    DisasterCategoryDetailScreen(
+                        category = category,
+                        onBackClick = { navController.popBackStack() },
+                        onCallHelpline = dialNumber,
+                        onRequestHelpClick = {
+                            openReliefDialog = true
                             navigateTab(NeedoraRoute.ReliefBoard)
                         }
                     )

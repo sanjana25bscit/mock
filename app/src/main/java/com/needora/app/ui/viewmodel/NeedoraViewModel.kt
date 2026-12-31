@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import com.needora.app.data.NeedoraRepository
 import com.needora.app.model.AlertSeverity
 import com.needora.app.model.DisasterAlert
+import com.needora.app.model.DisasterCategoryInfo
 import com.needora.app.model.NeedoraUiState
 import com.needora.app.model.ReliefCategory
 import com.needora.app.model.ReliefRequest
@@ -29,6 +30,7 @@ class NeedoraViewModel : ViewModel() {
             emergencyContacts = NeedoraRepository.emergencyContacts,
             preparednessItems = NeedoraRepository.preparednessItems,
             preparednessResources = NeedoraRepository.preparednessResources,
+            disasterCategories = NeedoraRepository.disasterCategories,
             checkedPreparednessIds = setOf("pp_water", "pp_kit", "pp_power"),
             savedShelterIds = setOf("sh_civic_01")
         )
@@ -40,6 +42,9 @@ class NeedoraViewModel : ViewModel() {
 
     fun getShelterById(shelterId: String): ShelterLocation? =
         _uiState.value.shelters.find { it.id == shelterId }
+
+    fun getDisasterCategoryById(categoryId: String): DisasterCategoryInfo? =
+        _uiState.value.disasterCategories.find { it.id == categoryId }
 
     fun selectSeverityFilter(severity: AlertSeverity?) {
         _uiState.update { it.copy(selectedSeverityFilter = severity) }

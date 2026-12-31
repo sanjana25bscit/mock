@@ -52,6 +52,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.needora.app.model.AlertSeverity
+import com.needora.app.model.DisasterCategoryInfo
 import com.needora.app.model.NeedoraUiState
 import com.needora.app.model.PreparednessResource
 import com.needora.app.model.ReliefRequest
@@ -75,6 +76,7 @@ fun HomeScreen(
     onSeeAllSheltersClick: () -> Unit,
     onAlertClick: (String) -> Unit,
     onShelterClick: (String) -> Unit,
+    onCategoryClick: (String) -> Unit = {},
     onBookmarkShelterClick: (String) -> Unit,
     onProfileClick: () -> Unit,
     onSosClick: () -> Unit,
@@ -307,6 +309,25 @@ fun HomeScreen(
                                 modifier = Modifier.weight(1f)
                             )
                         }
+                    }
+                }
+            }
+        }
+
+        // 4b. Disaster Categories (Flood, Earthquake, Cyclone, Fire, Landslide)
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SectionHeader(
+                    title = "Disaster categories",
+                    actionLabel = "Guides",
+                    onActionClick = { onQuickActionClick("guides") }
+                )
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(uiState.disasterCategories, key = { it.id }) { category ->
+                        DisasterCategoryChipCard(
+                            category = category,
+                            onClick = { onCategoryClick(category.id) }
+                        )
                     }
                 }
             }
@@ -679,6 +700,58 @@ private fun PreparednessResourceCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DisasterCategoryChipCard(
+    category: DisasterCategoryInfo,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = Modifier
+            .width(134.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        shadowElevation = 1.dp
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(category.accentColor.copy(alpha = 0.13f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = category.icon,
+                    contentDescription = category.name,
+                    tint = category.accentColor,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = category.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1
+                )
+                Text(
+                    text = category.riskBadge,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = category.accentColor,
+                    maxLines = 1
                 )
             }
         }
