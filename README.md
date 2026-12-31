@@ -24,7 +24,10 @@ A modern native Android application built with **Kotlin**, **Jetpack Compose**, 
 - **Home Dashboard:** Personalized greeting, live disaster monitor hero card (`Request SOS` & `View Alerts`), summary metrics (`Active Alerts`, `Open Shelters`, `Relief Requests`), 4×2 quick-action grid, top **Disaster Alerts**, live **Relief Requests** summary card with quick **Submit Request**, **Preparedness Resources** (kit readiness bar + offline guide carousel with step-by-step reader dialog), and nearby shelters.
 - **Live Alerts & Alert Detail:** Search and filter advisories by severity (`Critical`, `Warning`, `Advisory`, `All Clear`), color-coded edge cards, recommended safety actions, official source badge, and quick jump to open shelters.
 - **Safe Shelters & Shelter Detail:** Live occupancy progress bars, facility filter chips (`Open Now`, `Medical`, `Food & Water`, `Family Safe`), bookmarks, coordinator dial action, and one-tap **Request Shelter Spot**.
-- **Help & Relief Hub:** Tabbed interface for **Requests** (submit new SOS/medical/water/shelter requests and mark resolved), **Hotlines** (one-tap dial for `112`, `108`, `1077`, `101`), and **Checklist** (interactive emergency go-bag tracker).
+- **5-Tab Bottom Navigation:** Quick switching across **Home**, **Relief Board**, **Learn**, **Activities**, and **Profile** with live badges for active relief requests and critical alerts.
+- **Relief Board:** Prioritized community request board (`P1 Rescue`, `P2 Medical`, `P3 Supplies`), status filter chips (`All`, `Active`, `Dispatched`, `Resolved`), new request dialog, mark-resolved action, and quick links to **Shelters** and **Hotlines**.
+- **Learn & Prepare:** Readiness score card, filterable offline safety guides with step-by-step reader dialog, and interactive emergency go-bag checklist.
+- **Activities:** Chronological activity feed combining live disaster alerts, relief request updates, saved shelters, and checklist readiness milestones.
 - **Profile & Safety ID:** Blood group, emergency contact, readiness stats, and dark navy theme toggle.
 
 ## Project Structure
@@ -44,7 +47,7 @@ app/src/main/java/com/needora/app/
     viewmodel/NeedoraViewModel.kt
     navigation/NeedoraNavGraph.kt
     components/NeedoraComponents.kt
-    screens/ (Splash, Onboarding, Auth, Home, Alerts, AlertDetail, Shelters, ShelterDetail, Help, Profile)
+    screens/ (Splash, Onboarding, Auth, Home, ReliefBoard, Learn, Activities, Profile, Alerts, AlertDetail, Shelters, ShelterDetail, Help)
 app/src/test/java/com/needora/app/
   AuthValidatorTest.kt
   NeedoraViewModelTest.kt

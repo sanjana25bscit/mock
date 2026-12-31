@@ -5,6 +5,7 @@ import com.needora.app.model.ReliefCategory
 import com.needora.app.model.RequestStatus
 import com.needora.app.model.ShelterFilter
 import com.needora.app.model.ShelterStatus
+import com.needora.app.ui.navigation.needoraBottomNavItems
 import com.needora.app.ui.screens.needoraOnboardingPages
 import com.needora.app.ui.viewmodel.NeedoraViewModel
 import org.junit.Assert.assertEquals
@@ -86,5 +87,14 @@ class NeedoraViewModelTest {
         val resources = vm.uiState.value.preparednessResources
         assertTrue(resources.size >= 4)
         assertTrue(resources.all { it.steps.isNotEmpty() && it.title.isNotBlank() })
+    }
+
+    @Test
+    fun bottomNavigation_containsExpectedFiveTabs() {
+        val labels = needoraBottomNavItems.map { it.label }
+        assertEquals(
+            listOf("Home", "Relief Board", "Learn", "Activities", "Profile"),
+            labels
+        )
     }
 }

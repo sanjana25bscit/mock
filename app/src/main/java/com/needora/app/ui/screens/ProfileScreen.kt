@@ -63,6 +63,7 @@ fun ProfileScreen(
     onReplayOnboarding: () -> Unit,
     onLogout: () -> Unit,
     onBackClick: () -> Unit,
+    showBackButton: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     var showLogoutDialog by remember { mutableStateOf(false) }
@@ -71,8 +72,10 @@ fun ProfileScreen(
             TopAppBar(
                 title = { Text("Profile & Safety ID") },
                 navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                    if (showBackButton) {
+                        IconButton(onClick = onBackClick) {
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                        }
                     }
                 }
             )

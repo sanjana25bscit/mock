@@ -4,10 +4,11 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Campaign
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.NightShelter
-import androidx.compose.material.icons.rounded.SupportAgent
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.VolunteerActivism
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -26,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -37,21 +39,27 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.needora.app.model.ReliefCategory
+import com.needora.app.ui.screens.ActivitiesScreen
 import com.needora.app.ui.screens.AlertDetailScreen
 import com.needora.app.ui.screens.AlertsScreen
 import com.needora.app.ui.screens.HelpScreen
 import com.needora.app.ui.screens.HomeScreen
+import com.needora.app.ui.screens.LearnScreen
 import com.needora.app.ui.screens.ProfileScreen
+import com.needora.app.ui.screens.ReliefBoardScreen
 import com.needora.app.ui.screens.ShelterDetailScreen
 import com.needora.app.ui.screens.SheltersScreen
 import com.needora.app.ui.viewmodel.NeedoraViewModel
 
 sealed class NeedoraRoute(val route: String) {
     data object Home : NeedoraRoute("home")
+    data object ReliefBoard : NeedoraRoute("relief_board")
+    data object Learn : NeedoraRoute("learn")
+    data object Activities : NeedoraRoute("activities")
+    data object Profile : NeedoraRoute("profile")
     data object Alerts : NeedoraRoute("alerts")
     data object Shelters : NeedoraRoute("shelters")
     data object Help : NeedoraRoute("help")
-    data object Profile : NeedoraRoute("profile")
     data object AlertDetail : NeedoraRoute("alert/{alertId}") {
         fun createRoute(alertId: String) = "alert/$alertId"
     }
@@ -60,17 +68,18 @@ sealed class NeedoraRoute(val route: String) {
     }
 }
 
-private data class BottomNavItem(
+data class BottomNavItem(
     val route: NeedoraRoute,
     val label: String,
     val icon: ImageVector
 )
 
-private val bottomNavItems = listOf(
+val needoraBottomNavItems: List<BottomNavItem> = listOf(
     BottomNavItem(NeedoraRoute.Home, "Home", Icons.Rounded.Home),
-    BottomNavItem(NeedoraRoute.Alerts, "Alerts", Icons.Rounded.Campaign),
-    BottomNavItem(NeedoraRoute.Shelters, "Shelters", Icons.Rounded.NightShelter),
-    BottomNavItem(NeedoraRoute.Help, "Help", Icons.Rounded.SupportAgent)
+    BottomNavItem(NeedoraRoute.ReliefBoard, "Relief Board", Icons.Rounded.VolunteerActivism),
+    BottomNavItem(NeedoraRoute.Learn, "Learn", Icons.AutoMirrored.Rounded.MenuBook),
+    BottomNavItem(NeedoraRoute.Activities, "Activities", Icons.Rounded.History),
+    BottomNavItem(NeedoraRoute.Profile, "Profile", Icons.Rounded.Person)
 )
 
 @Composable
@@ -86,9 +95,9 @@ fun NeedoraApp(
     val currentDestination = backStackEntry?.destination
 
     var helpInitialTab by remember { mutableIntStateOf(0) }
-    var openHelpRequestDialog by remember { mutableStateOf(false) }
+    var openReliefDialog by remember { mutableStateOf(false) }
 
-    val showBottomBar = bottomNavItems.any { item ->
+    val showBottomBar = needoraBottomNavItems.any { item ->
         currentDestination?.hierarchy?.any { it.route == item.route.route } == true
     }
 
@@ -114,23 +123,22 @@ fun NeedoraApp(
                     containerColor = MaterialTheme.colorScheme.surface,
                     tonalElevation = 2.dp
                 ) {
-                    bottomNavItems.forEach { item ->
+                    needoraBottomNavItems.forEach { item ->
                         val selected = currentDestination?.hierarchy?.any {
                             it.route == item.route.route
                         } == true
 
                         val badgeCount = when (item.route) {
-                            NeedoraRoute.Alerts -> uiState.criticalAlertsCount
-                            NeedoraRoute.Help -> uiState.activeRequestsCount
+                            NeedoraRoute.ReliefBoard -> uiState.activeRequestsCount
+                            NeedoraRoute.Activities -> uiState.criticalAlertsCount
                             else -> 0
                         }
 
                         NavigationBarItem(
                             selected = selected,
                             onClick = {
-                                if (item.route == NeedoraRoute.Help) {
-                                    helpInitialTab = 0
-                                    openHelpRequestDialog = false
+                                if (item.route == NeedoraRoute.ReliefBoard) {
+                                    openReliefDialog = false
                                 }
                                 navigateTab(item.route)
                             },
@@ -154,7 +162,13 @@ fun NeedoraApp(
                                     Icon(item.icon, contentDescription = item.label)
                                 }
                             },
-                            label = { Text(item.label) }
+                            label = {
+                                Text(
+                                    text = item.label,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                         )
                     }
                 }
@@ -171,38 +185,26 @@ fun NeedoraApp(
                     uiState = uiState,
                     onQuickActionClick = { actionId ->
                         when (actionId) {
-                            "sos" -> {
-                                helpInitialTab = 0
-                                openHelpRequestDialog = true
-                                navigateTab(NeedoraRoute.Help)
+                            "sos", "medical", "water", "power" -> {
+                                openReliefDialog = true
+                                navigateTab(NeedoraRoute.ReliefBoard)
                             }
                             "requests" -> {
-                                helpInitialTab = 0
-                                openHelpRequestDialog = false
-                                navigateTab(NeedoraRoute.Help)
+                                openReliefDialog = false
+                                navigateTab(NeedoraRoute.ReliefBoard)
                             }
-                            "shelters" -> navigateTab(NeedoraRoute.Shelters)
-                            "alerts" -> navigateTab(NeedoraRoute.Alerts)
-                            "medical", "water", "power" -> {
-                                helpInitialTab = 0
-                                openHelpRequestDialog = true
-                                navigateTab(NeedoraRoute.Help)
-                            }
+                            "shelters" -> navController.navigate(NeedoraRoute.Shelters.route)
+                            "alerts" -> navController.navigate(NeedoraRoute.Alerts.route)
                             "firstaid" -> {
                                 helpInitialTab = 1
-                                openHelpRequestDialog = false
-                                navigateTab(NeedoraRoute.Help)
+                                navController.navigate(NeedoraRoute.Help.route)
                             }
-                            "guides" -> {
-                                helpInitialTab = 2
-                                openHelpRequestDialog = false
-                                navigateTab(NeedoraRoute.Help)
-                            }
-                            else -> navigateTab(NeedoraRoute.Alerts)
+                            "guides" -> navigateTab(NeedoraRoute.Learn)
+                            else -> navController.navigate(NeedoraRoute.Alerts.route)
                         }
                     },
-                    onSeeAllAlertsClick = { navigateTab(NeedoraRoute.Alerts) },
-                    onSeeAllSheltersClick = { navigateTab(NeedoraRoute.Shelters) },
+                    onSeeAllAlertsClick = { navController.navigate(NeedoraRoute.Alerts.route) },
+                    onSeeAllSheltersClick = { navController.navigate(NeedoraRoute.Shelters.route) },
                     onAlertClick = { alertId ->
                         navController.navigate(NeedoraRoute.AlertDetail.createRoute(alertId))
                     },
@@ -210,12 +212,63 @@ fun NeedoraApp(
                         navController.navigate(NeedoraRoute.ShelterDetail.createRoute(shelterId))
                     },
                     onBookmarkShelterClick = viewModel::toggleSavedShelter,
-                    onProfileClick = { navController.navigate(NeedoraRoute.Profile.route) },
+                    onProfileClick = { navigateTab(NeedoraRoute.Profile) },
                     onSosClick = {
-                        helpInitialTab = 0
-                        openHelpRequestDialog = true
-                        navigateTab(NeedoraRoute.Help)
+                        openReliefDialog = true
+                        navigateTab(NeedoraRoute.ReliefBoard)
                     }
+                )
+            }
+
+            composable(NeedoraRoute.ReliefBoard.route) {
+                ReliefBoardScreen(
+                    uiState = uiState,
+                    openRequestDialogInitially = openReliefDialog,
+                    onSubmitRequest = { category, title, location, notes, count ->
+                        viewModel.submitReliefRequest(category, title, location, notes, count)
+                        openReliefDialog = false
+                    },
+                    onMarkResolved = viewModel::markRequestResolved,
+                    onDismissBanner = viewModel::dismissLastRequestBanner,
+                    onOpenSheltersClick = { navController.navigate(NeedoraRoute.Shelters.route) },
+                    onOpenHotlinesClick = {
+                        helpInitialTab = 1
+                        navController.navigate(NeedoraRoute.Help.route)
+                    }
+                )
+            }
+
+            composable(NeedoraRoute.Learn.route) {
+                LearnScreen(
+                    uiState = uiState,
+                    onTogglePreparedness = viewModel::togglePreparednessItem
+                )
+            }
+
+            composable(NeedoraRoute.Activities.route) {
+                ActivitiesScreen(
+                    uiState = uiState,
+                    onAlertClick = { alertId ->
+                        navController.navigate(NeedoraRoute.AlertDetail.createRoute(alertId))
+                    },
+                    onShelterClick = { shelterId ->
+                        navController.navigate(NeedoraRoute.ShelterDetail.createRoute(shelterId))
+                    },
+                    onRequestsClick = {
+                        openReliefDialog = false
+                        navigateTab(NeedoraRoute.ReliefBoard)
+                    }
+                )
+            }
+
+            composable(NeedoraRoute.Profile.route) {
+                ProfileScreen(
+                    uiState = uiState,
+                    onToggleDarkTheme = viewModel::toggleDarkTheme,
+                    onReplayOnboarding = onReplayOnboarding,
+                    onLogout = onLogout,
+                    onBackClick = { navController.popBackStack() },
+                    showBackButton = false
                 )
             }
 
@@ -246,25 +299,12 @@ fun NeedoraApp(
                 HelpScreen(
                     uiState = uiState,
                     initialTab = helpInitialTab,
-                    openRequestDialogInitially = openHelpRequestDialog,
-                    onSubmitRequest = { category, title, location, notes, count ->
-                        viewModel.submitReliefRequest(category, title, location, notes, count)
-                        openHelpRequestDialog = false
-                    },
+                    openRequestDialogInitially = false,
+                    onSubmitRequest = viewModel::submitReliefRequest,
                     onMarkResolved = viewModel::markRequestResolved,
                     onDismissBanner = viewModel::dismissLastRequestBanner,
                     onCallNumber = dialNumber,
                     onTogglePreparedness = viewModel::togglePreparednessItem
-                )
-            }
-
-            composable(NeedoraRoute.Profile.route) {
-                ProfileScreen(
-                    uiState = uiState,
-                    onToggleDarkTheme = viewModel::toggleDarkTheme,
-                    onReplayOnboarding = onReplayOnboarding,
-                    onLogout = onLogout,
-                    onBackClick = { navController.popBackStack() }
                 )
             }
 
@@ -278,7 +318,7 @@ fun NeedoraApp(
                     AlertDetailScreen(
                         alert = alert,
                         onBackClick = { navController.popBackStack() },
-                        onFindShelterClick = { navigateTab(NeedoraRoute.Shelters) }
+                        onFindShelterClick = { navController.navigate(NeedoraRoute.Shelters.route) }
                     )
                 }
             }
@@ -304,9 +344,8 @@ fun NeedoraApp(
                                 notes = "Checking in via Needora for available safe shelter bed.",
                                 peopleCount = 1
                             )
-                            helpInitialTab = 0
-                            openHelpRequestDialog = false
-                            navigateTab(NeedoraRoute.Help)
+                            openReliefDialog = false
+                            navigateTab(NeedoraRoute.ReliefBoard)
                         }
                     )
                 }
