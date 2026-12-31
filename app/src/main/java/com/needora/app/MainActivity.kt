@@ -10,6 +10,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Box
@@ -17,14 +18,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.needora.app.data.OnboardingPreferences
 import com.needora.app.ui.navigation.NeedoraApp
 import com.needora.app.ui.screens.NeedoraSplashScreen
+import com.needora.app.ui.screens.OnboardingScreen
 import com.needora.app.ui.theme.NeedoraTheme
 import com.needora.app.ui.viewmodel.NeedoraViewModel
 
@@ -38,7 +42,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             val viewModel: NeedoraViewModel = viewModel()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val onboardingPrefs = remember { OnboardingPreferences(applicationContext) }
+
             var showSplash by rememberSaveable { mutableStateOf(true) }
+            var showOnboarding by rememberSaveable {
+                mutableStateOf(!onboardingPrefs.isOnboardingCompleted())
+            }
 
             val useDarkBars = showSplash || uiState.isDarkTheme
             LaunchedEffect(useDarkBars) {
@@ -75,7 +84,23 @@ class MainActivity : ComponentActivity() {
                                 alpha = contentAlpha
                             }
                     ) {
-                        NeedoraApp(viewModel = viewModel)
+                        NeedoraApp(
+                            viewModel = viewModel,
+                            onReplayOnboarding = { showOnboarding = true }
+                        )
+                    }
+
+                    AnimatedVisibility(
+                        visible = !showSplash && showOnboarding,
+                        enter = fadeIn(animationSpec = tween(320, easing = FastOutSlowInEasing)),
+                        exit = fadeOut(animationSpec = tween(360, easing = FastOutSlowInEasing))
+                    ) {
+                        OnboardingScreen(
+                            onFinished = {
+                                onboardingPrefs.setOnboardingCompleted(true)
+                                showOnboarding = false
+                            }
+                        )
                     }
 
                     AnimatedVisibility(

@@ -74,7 +74,10 @@ private val bottomNavItems = listOf(
 )
 
 @Composable
-fun NeedoraApp(viewModel: NeedoraViewModel) {
+fun NeedoraApp(
+    viewModel: NeedoraViewModel,
+    onReplayOnboarding: () -> Unit = {}
+) {
     val navController = rememberNavController()
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -253,6 +256,7 @@ fun NeedoraApp(viewModel: NeedoraViewModel) {
                 ProfileScreen(
                     uiState = uiState,
                     onToggleDarkTheme = viewModel::toggleDarkTheme,
+                    onReplayOnboarding = onReplayOnboarding,
                     onBackClick = { navController.popBackStack() }
                 )
             }

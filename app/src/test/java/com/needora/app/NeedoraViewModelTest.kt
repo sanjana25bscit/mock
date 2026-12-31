@@ -5,6 +5,7 @@ import com.needora.app.model.ReliefCategory
 import com.needora.app.model.RequestStatus
 import com.needora.app.model.ShelterFilter
 import com.needora.app.model.ShelterStatus
+import com.needora.app.ui.screens.needoraOnboardingPages
 import com.needora.app.ui.viewmodel.NeedoraViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -67,5 +68,15 @@ class NeedoraViewModelTest {
         val before = vm.uiState.value.preparednessProgress
         vm.togglePreparednessItem("pp_docs")
         assertTrue(vm.uiState.value.preparednessProgress > before)
+    }
+
+    @Test
+    fun onboardingPages_coverPreventionPreparednessAndPrioritization() {
+        assertEquals(3, needoraOnboardingPages.size)
+        assertTrue(needoraOnboardingPages[0].stepLabel.contains("PREVENTION"))
+        assertTrue(needoraOnboardingPages[1].stepLabel.contains("PREPAREDNESS"))
+        assertTrue(needoraOnboardingPages[2].stepLabel.contains("PRIORITIZATION"))
+        assertTrue(needoraOnboardingPages[2].isPriorityPage)
+        assertEquals(3, needoraOnboardingPages[2].highlights.size)
     }
 }
