@@ -59,6 +59,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.needora.app.data.ReliefFormErrors
+import com.needora.app.data.ReliefRequestValidator
 import com.needora.app.model.NeedoraUiState
 import com.needora.app.model.PriorityLevel
 import com.needora.app.model.ReliefCategory
@@ -779,12 +781,27 @@ private fun BoardRequestDialog(
     var title by remember { mutableStateOf("") }
     var location by remember { mutableStateOf(defaultLocation) }
     var notes by remember { mutableStateOf("") }
+    var errors by remember { mutableStateOf(ReliefFormErrors()) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Post Relief Request") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (!errors.isValid && errors.summaryMessage != null) {
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = StatusCritical.copy(alpha = 0.10f),
+                        border = BorderStroke(1.dp, StatusCritical.copy(alpha = 0.30f))
+                    ) {
+                        Text(
+                            text = errors.summaryMessage.orEmpty(),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = StatusCritical,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
+                        )
+                    }
+                }
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(ReliefCategory.entries) { option ->
                         FilterChip(
@@ -796,16 +813,26 @@ private fun BoardRequestDialog(
                 }
                 OutlinedTextField(
                     value = title,
-                    onValueChange = { title = it },
-                    label = { Text("Request summary") },
+                    onValueChange = {
+                        title = it
+                        if (errors.titleError != null) errors = errors.copy(titleError = null)
+                    },
+                    label = { Text("Request summary *") },
                     placeholder = { Text("e.g., Drinking water needed") },
+                    isError = errors.titleError != null,
+                    supportingText = errors.titleError?.let { msg -> { Text(msg) } },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = location,
-                    onValueChange = { location = it },
-                    label = { Text("Location / landmark") },
+                    onValueChange = {
+                        location = it
+                        if (errors.locationError != null) errors = errors.copy(locationError = null)
+                    },
+                    label = { Text("Location / landmark *") },
+                    isError = errors.locationError != null,
+                    supportingText = errors.locationError?.let { msg -> { Text(msg) } },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -820,7 +847,13 @@ private fun BoardRequestDialog(
         },
         confirmButton = {
             Button(
-                onClick = { onSubmit(category, title, location, notes) },
+                onClick = {
+                    val result = ReliefRequestValidator.validateQuickRequest(title, location)
+                    errors = result
+                    if (result.isValid) {
+                        onSubmit(category, title.trim(), location.trim(), notes.trim())
+                    }
+                },
                 shape = RoundedCornerShape(10.dp)
             ) {
                 Text("Submit")

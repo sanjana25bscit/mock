@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -24,7 +25,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ElectricBolt
+import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.LocalHospital
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.NightShelter
@@ -50,7 +53,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -149,6 +154,21 @@ fun ReliefRequestFormScreen(
     var notes by remember { mutableStateOf("") }
     var peopleCount by remember { mutableIntStateOf(1) }
     var errors by remember { mutableStateOf(ReliefFormErrors()) }
+    var attemptedSubmit by remember { mutableStateOf(false) }
+
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+
+    val liveErrors = ReliefRequestValidator.validate(
+        category = selectedCategory,
+        requesterName = requesterName,
+        contactPhone = contactPhone,
+        location = location,
+        title = title,
+        peopleCount = peopleCount,
+        notes = notes,
+        urgency = urgency
+    )
 
     val summaryHint = when (selectedCategory) {
         ReliefCategory.MEDICAL -> "e.g., Need insulin / first-aid dressing"
@@ -166,13 +186,16 @@ fun ReliefRequestFormScreen(
     }
 
     val validateAndSubmit: () -> Unit = {
+        attemptedSubmit = true
         val result = ReliefRequestValidator.validate(
             category = selectedCategory,
             requesterName = requesterName,
             contactPhone = contactPhone,
             location = location,
             title = title,
-            peopleCount = peopleCount
+            peopleCount = peopleCount,
+            notes = notes,
+            urgency = urgency
         )
         errors = result
         if (result.isValid) {
@@ -186,6 +209,10 @@ fun ReliefRequestFormScreen(
                 contactPhone.trim(),
                 urgency
             )
+        } else {
+            scope.launch {
+                listState.animateScrollToItem(0)
+            }
         }
     }
 
@@ -206,22 +233,51 @@ fun ReliefRequestFormScreen(
                 shadowElevation = 6.dp,
                 color = MaterialTheme.colorScheme.surface
             ) {
-                Button(
-                    onClick = validateAndSubmit,
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    contentPadding = PaddingValues(vertical = 15.dp)
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Submit ${selectedCategory.label} Request", style = MaterialTheme.typography.labelLarge)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        val ready = liveErrors.isValid
+                        Icon(
+                            imageVector = if (ready) Icons.Rounded.CheckCircle else Icons.Rounded.ErrorOutline,
+                            contentDescription = null,
+                            tint = if (ready) com.needora.app.ui.theme.StatusSafe else StatusCritical,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = if (ready) {
+                                "All required details complete — ready to submit"
+                            } else {
+                                "${liveErrors.missingFields.size} required ${if (liveErrors.missingFields.size == 1) "detail" else "details"} missing: ${liveErrors.missingFields.joinToString(", ")}"
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (ready) com.needora.app.ui.theme.StatusSafe else StatusCritical
+                        )
+                    }
+
+                    Button(
+                        onClick = validateAndSubmit,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(vertical = 15.dp)
+                    ) {
+                        Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Submit ${selectedCategory.label} Request", style = MaterialTheme.typography.labelLarge)
+                    }
                 }
             }
         }
     ) { innerPadding ->
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
@@ -229,6 +285,43 @@ fun ReliefRequestFormScreen(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            if (attemptedSubmit && !errors.isValid && errors.summaryMessage != null) {
+                item {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = StatusCritical.copy(alpha = 0.09f),
+                        border = BorderStroke(1.dp, StatusCritical.copy(alpha = 0.35f))
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.Top,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.ErrorOutline,
+                                contentDescription = null,
+                                tint = StatusCritical,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    text = "Incomplete request",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = StatusCritical
+                                )
+                                Text(
+                                    text = errors.summaryMessage.orEmpty(),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        }
+                    }
+                }
+            }
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
@@ -489,11 +582,24 @@ fun ReliefRequestFormScreen(
                             }
                         }
 
+                        val detailsRequired = urgency == RequestUrgency.CRITICAL || selectedCategory == ReliefCategory.RESCUE
                         OutlinedTextField(
                             value = notes,
-                            onValueChange = { notes = it },
-                            label = { Text("Special needs / details (optional)") },
+                            onValueChange = {
+                                notes = it
+                                if (errors.detailsError != null) {
+                                    errors = errors.copy(detailsError = null)
+                                }
+                            },
+                            label = {
+                                Text(
+                                    if (detailsRequired) "Situation details * (required for urgent/rescue)"
+                                    else "Special needs / details (optional)"
+                                )
+                            },
                             placeholder = { Text(detailsHint) },
+                            isError = errors.detailsError != null,
+                            supportingText = errors.detailsError?.let { msg -> { Text(msg) } },
                             minLines = 3,
                             maxLines = 4,
                             shape = RoundedCornerShape(14.dp),
