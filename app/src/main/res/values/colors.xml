@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Relief & Support Brand Palette -->
-    <color name="needora_teal">#FF0B6E75</color>
-    <color name="needora_teal_dark">#FF084950</color>
-    <color name="needora_splash_deep">#FF073B42</color>
-    <color name="needora_splash_mid">#FF0B6E75</color>
-    <color name="needora_splash_glow">#FF14919B</color>
-    <color name="needora_mist">#FFE6F4F5</color>
-    <color name="needora_coral">#FFE07A5F</color>
-    <color name="needora_amber_soft">#FFF2B880</color>
-    <color name="needora_bg">#FFF6FAFA</color>
-    <color name="ic_launcher_background">#FF084950</color>
+    <!-- Blue & White Disaster Management Palette -->
+    <color name="needora_blue_deep">#FF0B2A5B</color>
+    <color name="needora_blue_mid">#FF114B99</color>
+    <color name="needora_blue_primary">#FF1565C0</color>
+    <color name="needora_blue_glow">#FF3B82F6</color>
+    <color name="needora_ice">#FFE8F1FC</color>
+    <color name="needora_white">#FFFFFFFF</color>
+    <color name="needora_bg">#FFF4F8FD</color>
+    <color name="needora_alert_red">#FFD32F2F</color>
+    <color name="ic_launcher_background">#FF0D3B7A</color>
 </resources>

@@ -1,226 +1,194 @@
 package com.needora.app.data
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AcUnit
-import androidx.compose.material.icons.rounded.CleaningServices
-import androidx.compose.material.icons.rounded.ElectricalServices
-import androidx.compose.material.icons.rounded.FormatPaint
-import androidx.compose.material.icons.rounded.LocalLaundryService
-import androidx.compose.material.icons.rounded.PestControl
-import androidx.compose.material.icons.rounded.Plumbing
-import androidx.compose.material.icons.rounded.ShoppingBasket
+import androidx.compose.material.icons.rounded.Campaign
+import androidx.compose.material.icons.rounded.ElectricBolt
+import androidx.compose.material.icons.rounded.HealthAndSafety
+import androidx.compose.material.icons.rounded.LocalHospital
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.NightShelter
+import androidx.compose.material.icons.rounded.Sos
+import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.ui.graphics.Color
-import com.needora.app.model.Booking
-import com.needora.app.model.BookingStatus
-import com.needora.app.model.ServiceCategory
-import com.needora.app.model.ServiceItem
+import com.needora.app.model.AlertSeverity
+import com.needora.app.model.DisasterAlert
+import com.needora.app.model.EmergencyContact
+import com.needora.app.model.PreparednessItem
+import com.needora.app.model.QuickActionCategory
+import com.needora.app.model.ReliefCategory
+import com.needora.app.model.ReliefRequest
+import com.needora.app.model.RequestStatus
+import com.needora.app.model.ShelterLocation
+import com.needora.app.model.ShelterStatus
 
 object NeedoraRepository {
 
-    val categories: List<ServiceCategory> = listOf(
-        ServiceCategory("cleaning", "Cleaning", Icons.Rounded.CleaningServices, Color(0xFF0F766E)),
-        ServiceCategory("plumbing", "Plumbing", Icons.Rounded.Plumbing, Color(0xFF2563EB)),
-        ServiceCategory("electrical", "Electrical", Icons.Rounded.ElectricalServices, Color(0xFFD97706)),
-        ServiceCategory("ac_repair", "AC & Cooling", Icons.Rounded.AcUnit, Color(0xFF0891B2)),
-        ServiceCategory("painting", "Painting", Icons.Rounded.FormatPaint, Color(0xFF7C3AED)),
-        ServiceCategory("laundry", "Laundry", Icons.Rounded.LocalLaundryService, Color(0xFFDB2777)),
-        ServiceCategory("grocery", "Essentials", Icons.Rounded.ShoppingBasket, Color(0xFF16A34A)),
-        ServiceCategory("pest", "Pest Control", Icons.Rounded.PestControl, Color(0xFFDC2626))
+    val quickActions: List<QuickActionCategory> = listOf(
+        QuickActionCategory("sos", "SOS Help", Icons.Rounded.Sos, Color(0xFFDC2626)),
+        QuickActionCategory("shelters", "Shelters", Icons.Rounded.NightShelter, Color(0xFF1565C0)),
+        QuickActionCategory("alerts", "Alerts", Icons.Rounded.Campaign, Color(0xFFD97706)),
+        QuickActionCategory("medical", "Medical", Icons.Rounded.LocalHospital, Color(0xFF0284C7)),
+        QuickActionCategory("water", "Supplies", Icons.Rounded.WaterDrop, Color(0xFF0EA5E9)),
+        QuickActionCategory("power", "Power", Icons.Rounded.ElectricBolt, Color(0xFF2563EB)),
+        QuickActionCategory("firstaid", "Safety", Icons.Rounded.HealthAndSafety, Color(0xFF16A34A)),
+        QuickActionCategory("guides", "Checklist", Icons.AutoMirrored.Rounded.MenuBook, Color(0xFF1E40AF))
     )
 
-    val services: List<ServiceItem> = listOf(
-        ServiceItem(
-            id = "srv_deep_clean",
-            categoryId = "cleaning",
-            title = "Full Home Deep Cleaning",
-            providerName = "SparkNest Pros",
-            rating = 4.9,
-            reviewCount = 412,
-            priceUsd = 69,
-            durationMinutes = 180,
-            distanceKm = 1.4,
-            summary = "Eco-safe deep scrub covering kitchen grease, bathrooms, floors, windows, and high-touch surfaces.",
-            includedItems = listOf(
-                "2 verified cleaning specialists",
-                "Non-toxic supplies & HEPA vacuum",
-                "Kitchen & bathroom sanitization",
-                "48-hour satisfaction guarantee"
+    val alerts: List<DisasterAlert> = listOf(
+        DisasterAlert(
+            id = "al_flood_01",
+            title = "Flash Flood Warning",
+            area = "East Valley & Riverbank Ward",
+            severity = AlertSeverity.CRITICAL,
+            category = "Flood",
+            issuedAgo = "12 min ago",
+            distanceKm = 2.4,
+            summary = "Heavy upstream rainfall has pushed river levels above the caution mark. Low-lying streets may experience rapid waterlogging over the next 4 hours.",
+            actionSteps = listOf(
+                "Move immediately to higher ground or the nearest verified shelter.",
+                "Avoid walking or driving through moving water.",
+                "Keep phones charged and turn off main power if water enters your home.",
+                "Monitor official updates every 30 minutes."
             ),
-            availableSlots = listOf("09:00 AM", "11:30 AM", "02:00 PM", "04:30 PM"),
-            isFeatured = true,
-            badgeText = "Most Booked"
+            source = "City Disaster Response Authority"
         ),
-        ServiceItem(
-            id = "srv_leak_fix",
-            categoryId = "plumbing",
-            title = "Express Leak & Pipe Repair",
-            providerName = "FlowRight Plumbing",
-            rating = 4.8,
-            reviewCount = 268,
-            priceUsd = 39,
-            durationMinutes = 60,
-            distanceKm = 0.9,
-            summary = "Rapid diagnosis and repair for leaking faucets, traps, under-sink joints, and slow drains.",
-            includedItems = listOf(
-                "Licensed plumbing technician",
-                "Pressure & leak-point inspection",
-                "Sealant & minor washer replacement",
-                "30-day workmanship warranty"
+        DisasterAlert(
+            id = "al_storm_02",
+            title = "Severe Thunderstorm Watch",
+            area = "Central Metro & Indiranagar",
+            severity = AlertSeverity.WARNING,
+            category = "Weather",
+            issuedAgo = "38 min ago",
+            distanceKm = 0.8,
+            summary = "Strong gusty winds (55–70 km/h) and frequent lightning expected tonight. Possible tree-fall and brief power interruptions.",
+            actionSteps = listOf(
+                "Secure loose balcony items, signage, and outdoor furniture.",
+                "Stay indoors away from windows and skylights.",
+                "Unplug sensitive electronics during peak lightning.",
+                "Charge backup lights and portable power banks."
             ),
-            availableSlots = listOf("10:00 AM", "12:00 PM", "03:00 PM", "05:30 PM"),
-            isFeatured = true,
-            badgeText = "Fast Arrival"
+            source = "Meteorological Center"
         ),
-        ServiceItem(
-            id = "srv_ac_service",
-            categoryId = "ac_repair",
-            title = "Split AC Foam-Jet Tune-Up",
-            providerName = "BreezeCare HVAC",
-            rating = 4.9,
-            reviewCount = 329,
-            priceUsd = 45,
-            durationMinutes = 75,
-            distanceKm = 2.1,
-            summary = "Foam-jet coil wash, drain flush, thermostat check, and airflow optimization to cut cooling bills.",
-            includedItems = listOf(
-                "Indoor & outdoor unit jet wash",
-                "Filter deep clean & drain unclog",
-                "Refrigerant pressure check",
-                "Post-service cooling verification"
+        DisasterAlert(
+            id = "al_power_03",
+            title = "Scheduled Grid Stabilization",
+            area = "Sector 4 & Lakefront Block",
+            severity = AlertSeverity.ADVISORY,
+            category = "Power",
+            issuedAgo = "1 hr ago",
+            distanceKm = 3.1,
+            summary = "Emergency crews are reinforcing flooded feeder lines. Temporary 45-minute outages may occur while repairs conclude.",
+            actionSteps = listOf(
+                "Keep emergency flashlights accessible.",
+                "Avoid using elevators during active repair windows.",
+                "Store drinking water in clean covered containers."
             ),
-            availableSlots = listOf("09:30 AM", "01:00 PM", "03:30 PM"),
-            isFeatured = true,
-            badgeText = "Top Rated"
+            source = "Utility Emergency Desk"
         ),
-        ServiceItem(
-            id = "srv_electrical_check",
-            categoryId = "electrical",
-            title = "Smart Switch & Wiring Fix",
-            providerName = "VoltGuard Electric",
-            rating = 4.7,
-            reviewCount = 194,
-            priceUsd = 35,
-            durationMinutes = 60,
+        DisasterAlert(
+            id = "al_route_04",
+            title = "West Bridge Traffic Cleared",
+            area = "West Ring Expressway",
+            severity = AlertSeverity.SAFE,
+            category = "Roads",
+            issuedAgo = "2 hrs ago",
+            distanceKm = 5.6,
+            summary = "Drainage crews have cleared debris from West Bridge. Both lanes are open for relief vehicles and civilian transit.",
+            actionSteps = listOf(
+                "Drive cautiously on damp road surfaces.",
+                "Yield immediately to ambulances and relief convoys."
+            ),
+            source = "Traffic Control Command"
+        )
+    )
+
+    val shelters: List<ShelterLocation> = listOf(
+        ShelterLocation(
+            id = "sh_civic_01",
+            name = "BlueGate Civic Relief Center",
+            address = "18 MG Road, Central Ward",
+            distanceKm = 1.2,
+            capacity = 240,
+            occupied = 152,
+            status = ShelterStatus.OPEN,
+            facilities = listOf("Medical Aid", "Food & Water", "Family Safe", "Power Backup"),
+            contactPhone = "+91 80 2233 4410",
+            openHours = "Open 24/7"
+        ),
+        ShelterLocation(
+            id = "sh_school_02",
+            name = "St. Joseph Community Hall",
+            address = "44 Residency Cross, East Zone",
+            distanceKm = 2.0,
+            capacity = 180,
+            occupied = 158,
+            status = ShelterStatus.LIMITED,
+            facilities = listOf("Food & Water", "Family Safe", "Blankets", "Charging Hub"),
+            contactPhone = "+91 80 2244 8890",
+            openHours = "Open 24/7"
+        ),
+        ShelterLocation(
+            id = "sh_arena_03",
+            name = "Metro Indoor Sports Arena",
+            address = "90 Airport Link Road, North",
+            distanceKm = 3.5,
+            capacity = 500,
+            occupied = 215,
+            status = ShelterStatus.OPEN,
+            facilities = listOf("Medical Aid", "Food & Water", "Pet Friendly", "Power Backup"),
+            contactPhone = "+91 80 2299 1020",
+            openHours = "Open 24/7"
+        ),
+        ShelterLocation(
+            id = "sh_health_04",
+            name = "CarePoint Relief Clinic",
+            address = "12 Lakeview Avenue, South",
             distanceKm = 1.8,
-            summary = "Safe installation and troubleshooting for outlets, ceiling fans, smart switches, and breakers.",
-            includedItems = listOf(
-                "Certified electrician visit",
-                "Circuit safety & grounding check",
-                "Up to 2 switch/fixture installs",
-                "Insulated wiring cleanup"
-            ),
-            availableSlots = listOf("10:30 AM", "01:30 PM", "04:00 PM", "06:00 PM")
-        ),
-        ServiceItem(
-            id = "srv_wash_fold",
-            categoryId = "laundry",
-            title = "Express Wash, Steam & Fold",
-            providerName = "CrispFold Studio",
-            rating = 4.8,
-            reviewCount = 521,
-            priceUsd = 22,
-            durationMinutes = 45,
-            distanceKm = 1.1,
-            summary = "Doorstep pickup and 24-hour turnaround with gentle detergent, steam finishing, and crisp folding.",
-            includedItems = listOf(
-                "Doorstep pickup & delivery",
-                "Fabric-sorted gentle wash",
-                "Steam press for collared wear",
-                "Moisture-safe garment packing"
-            ),
-            availableSlots = listOf("08:30 AM", "11:00 AM", "02:30 PM", "06:30 PM"),
-            badgeText = "Same Day"
-        ),
-        ServiceItem(
-            id = "srv_accent_wall",
-            categoryId = "painting",
-            title = "Room Refresh & Accent Wall",
-            providerName = "HueCraft Painters",
-            rating = 4.6,
-            reviewCount = 118,
-            priceUsd = 89,
-            durationMinutes = 240,
-            distanceKm = 3.2,
-            summary = "Low-VOC matte or eggshell repainting with full furniture masking, edge prep, and spotless cleanup.",
-            includedItems = listOf(
-                "Drop cloths & tape masking",
-                "Minor crack & putty touch-up",
-                "Two smooth finish coats",
-                "Zero-mess room reset"
-            ),
-            availableSlots = listOf("09:00 AM", "12:30 PM")
-        ),
-        ServiceItem(
-            id = "srv_essentials_box",
-            categoryId = "grocery",
-            title = "Fresh Essentials Restock",
-            providerName = "Needora Market",
-            rating = 4.8,
-            reviewCount = 684,
-            priceUsd = 29,
-            durationMinutes = 35,
-            distanceKm = 0.7,
-            summary = "Curated household essentials, pantry staples, and fresh produce delivered straight to your door.",
-            includedItems = listOf(
-                "Hand-picked daily fresh goods",
-                "Temperature-safe insulated bag",
-                "Contactless doorstep drop-off",
-                "Instant item substitution chat"
-            ),
-            availableSlots = listOf("08:00 AM", "10:00 AM", "01:00 PM", "05:00 PM"),
-            isFeatured = true,
-            badgeText = "35 min"
-        ),
-        ServiceItem(
-            id = "srv_pest_shield",
-            categoryId = "pest",
-            title = "Odorless Home Pest Shield",
-            providerName = "SafeHome Guard",
-            rating = 4.7,
-            reviewCount = 157,
-            priceUsd = 54,
-            durationMinutes = 90,
-            distanceKm = 2.6,
-            summary = "Pet-safe, odorless gel and barrier treatment targeting kitchens, drains, baseboards, and entry points.",
-            includedItems = listOf(
-                "Family & pet-safe treatment",
-                "Kitchen gel & drain barrier",
-                "Full entry-point inspection",
-                "90-day complimentary follow-up"
-            ),
-            availableSlots = listOf("10:00 AM", "02:00 PM", "04:30 PM")
+            capacity = 90,
+            occupied = 90,
+            status = ShelterStatus.FULL,
+            facilities = listOf("Medical Aid", "Oxygen Support", "Ambulance Bay"),
+            contactPhone = "+91 80 2211 7744",
+            openHours = "Triage only"
         )
     )
 
-    val initialBookings: List<Booking> = listOf(
-        Booking(
-            id = "bk_1001",
-            serviceId = "srv_deep_clean",
-            serviceTitle = "Full Home Deep Cleaning",
-            providerName = "SparkNest Pros",
-            dateLabel = "Tomorrow, Jan 1",
-            timeSlot = "11:30 AM",
-            address = "42 Residency Road, Bengaluru",
-            totalUsd = 69,
-            status = BookingStatus.UPCOMING
+    val initialRequests: List<ReliefRequest> = listOf(
+        ReliefRequest(
+            id = "REQ-2041",
+            category = ReliefCategory.FOOD_WATER,
+            title = "Clean drinking water kit",
+            location = "Indiranagar, Block B",
+            notes = "Family of 3 requesting 10L water & dry rations.",
+            submittedAgo = "25 min ago",
+            peopleCount = 3,
+            status = RequestStatus.DISPATCHED
         ),
-        Booking(
-            id = "bk_1002",
-            serviceId = "srv_wash_fold",
-            serviceTitle = "Express Wash, Steam & Fold",
-            providerName = "CrispFold Studio",
-            dateLabel = "Dec 24",
-            timeSlot = "02:30 PM",
-            address = "42 Residency Road, Bengaluru",
-            totalUsd = 22,
-            status = BookingStatus.COMPLETED
+        ReliefRequest(
+            id = "REQ-2034",
+            category = ReliefCategory.POWER,
+            title = "Downed streetlight near gate",
+            location = "100ft Road, Lane 4",
+            notes = "Reported to municipal electrical response desk.",
+            submittedAgo = "Yesterday",
+            peopleCount = 1,
+            status = RequestStatus.RESOLVED
         )
     )
 
-    val availableDateLabels: List<String> = listOf(
-        "Today",
-        "Tomorrow",
-        "Sat, Jan 2",
-        "Sun, Jan 3"
+    val emergencyContacts: List<EmergencyContact> = listOf(
+        EmergencyContact("ec_112", "National Emergency", "Police, Fire & Ambulance", "112"),
+        EmergencyContact("ec_108", "Medical Ambulance", "24/7 Emergency Response", "108"),
+        EmergencyContact("ec_1077", "Disaster Helpline", "District Control Room", "1077"),
+        EmergencyContact("ec_101", "Fire & Rescue", "Search, Rescue & Fire", "101")
+    )
+
+    val preparednessItems: List<PreparednessItem> = listOf(
+        PreparednessItem("pp_water", "3 days of drinking water", "At least 3 liters per person each day"),
+        PreparednessItem("pp_kit", "First-aid & essential meds", "Bandages, antiseptic, and 7-day prescriptions"),
+        PreparednessItem("pp_power", "Flashlight & power bank", "Fully charged with spare batteries"),
+        PreparednessItem("pp_docs", "Waterproof document pouch", "ID cards, medical info, and insurance copies"),
+        PreparednessItem("pp_food", "Non-perishable dry rations", "Ready-to-eat meals and baby/pet food"),
+        PreparednessItem("pp_plan", "Family meet-up point", "Confirmed safe spot and backup contact number")
     )
 }

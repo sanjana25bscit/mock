@@ -10,53 +10,53 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 private val LightColorScheme = lightColorScheme(
-    primary = TealPrimary,
+    primary = BluePrimary,
     onPrimary = Color.White,
-    primaryContainer = TealContainerLight,
-    onPrimaryContainer = TealOnContainerLight,
-    secondary = AmberSecondary,
+    primaryContainer = BlueContainerLight,
+    onPrimaryContainer = BlueOnContainerLight,
+    secondary = CyanSecondary,
     onSecondary = Color.White,
-    secondaryContainer = AmberContainerLight,
-    onSecondaryContainer = AmberOnContainerLight,
+    secondaryContainer = CyanContainerLight,
+    onSecondaryContainer = CyanOnContainerLight,
     tertiary = IndigoTertiary,
     onTertiary = Color.White,
-    background = SlateBackgroundLight,
-    onBackground = SlateOnSurfaceLight,
-    surface = SlateSurfaceLight,
-    onSurface = SlateOnSurfaceLight,
-    surfaceVariant = SlateSurfaceVariantLight,
-    onSurfaceVariant = SlateMutedLight,
-    outline = SlateOutlineLight,
-    error = StatusError,
+    background = AppBackgroundLight,
+    onBackground = AppOnSurfaceLight,
+    surface = AppSurfaceLight,
+    onSurface = AppOnSurfaceLight,
+    surfaceVariant = AppSurfaceVariantLight,
+    onSurfaceVariant = AppMutedLight,
+    outline = AppOutlineLight,
+    error = StatusCritical,
     onError = Color.White
 )
 
 private val DarkColorScheme = darkColorScheme(
-    primary = TealPrimaryDark,
-    onPrimary = Color(0xFF042F2E),
-    primaryContainer = TealContainerDark,
-    onPrimaryContainer = TealOnContainerDark,
-    secondary = AmberSecondaryDark,
-    onSecondary = Color(0xFF451A03),
-    secondaryContainer = AmberContainerDark,
-    onSecondaryContainer = AmberOnContainerDark,
+    primary = BluePrimaryDark,
+    onPrimary = Color(0xFF08244B),
+    primaryContainer = BlueContainerDark,
+    onPrimaryContainer = BlueOnContainerDark,
+    secondary = CyanSecondaryDark,
+    onSecondary = Color(0xFF062C43),
+    secondaryContainer = CyanContainerDark,
+    onSecondaryContainer = CyanOnContainerDark,
     tertiary = IndigoTertiaryDark,
-    onTertiary = Color.White,
-    background = SlateBackgroundDark,
-    onBackground = SlateOnSurfaceDark,
-    surface = SlateSurfaceDark,
-    onSurface = SlateOnSurfaceDark,
-    surfaceVariant = SlateSurfaceVariantDark,
-    onSurfaceVariant = SlateMutedDark,
-    outline = SlateOutlineDark,
+    onTertiary = Color(0xFF1E1B4B),
+    background = AppBackgroundDark,
+    onBackground = AppOnSurfaceDark,
+    surface = AppSurfaceDark,
+    onSurface = AppOnSurfaceDark,
+    surfaceVariant = AppSurfaceVariantDark,
+    onSurfaceVariant = AppMutedDark,
+    outline = AppOutlineDark,
     error = Color(0xFFF87171),
     onError = Color(0xFF450A0A)
 )
 
 private val NeedoraShapes = Shapes(
     small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(20.dp)
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(22.dp)
 )
 
 @Composable

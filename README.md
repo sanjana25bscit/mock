@@ -1,6 +1,6 @@
-# Needora — Native Android App
+# Needora — Disaster Management & Relief App
 
-A native Android application built with **Kotlin**, **Jetpack Compose**, and **Material 3** for discovering and booking everyday home and local services.
+A modern native Android application built with **Kotlin**, **Jetpack Compose**, and **Material 3** using a crisp **blue and white** disaster-management UI for live alerts, verified shelters, emergency hotlines, and relief requests.
 
 ## Project Configuration
 
@@ -18,12 +18,12 @@ A native Android application built with **Kotlin**, **Jetpack Compose**, and **M
 
 ## Screens & Features
 
-- **Splash Screen:** Relief-support themed cold-start (`values-v31/themes.xml`) and animated Jetpack Compose splash screen featuring a custom shield-heart vector emblem, breathing halo, app name, tagline, progress indicator, and smooth crossfade/scale transition into the app.
-- **Home:** Location header, search shortcut, promotional hero banner, 8 service categories grid, and popular featured services.
-- **Explore:** Live search by service or provider, category filter chips, sort options (`Recommended`, `Top Rated`, `Lowest Price`, `Nearest`), and favorites toggle.
-- **Service Details & Booking:** Verified provider overview, checklist of included items, interactive date and time-slot picker, transparent pricing bar, and instant booking confirmation.
-- **Bookings:** Tabbed view (`Upcoming`, `Completed`, `Cancelled`), confirmation banner, cancel confirmation dialog, and one-tap rebooking.
-- **Profile:** Member summary, booking/saved stats, light/dark theme toggle, saved address, and version info.
+- **Splash Screen:** Blue-and-white themed cold-start (`values-v31/themes.xml`) and animated Compose splash screen with shield-heart emblem, tagline, breathing halo, and smooth launch transition.
+- **Home Dashboard:** Live disaster monitor hero card with quick **Request SOS** and **View Alerts** actions, summary metrics (`Active Alerts`, `Open Shelters`, `Help Requests`), 8 quick-action tiles, emergency kit readiness bar, latest critical alert, and nearby shelters.
+- **Live Alerts & Alert Detail:** Search and filter advisories by severity (`Critical`, `Warning`, `Advisory`, `All Clear`), color-coded edge cards, recommended safety actions, official source badge, and quick jump to open shelters.
+- **Safe Shelters & Shelter Detail:** Live occupancy progress bars, facility filter chips (`Open Now`, `Medical`, `Food & Water`, `Family Safe`), bookmarks, coordinator dial action, and one-tap **Request Shelter Spot**.
+- **Help & Relief Hub:** Tabbed interface for **Requests** (submit new SOS/medical/water/shelter requests and mark resolved), **Hotlines** (one-tap dial for `112`, `108`, `1077`, `101`), and **Checklist** (interactive emergency go-bag tracker).
+- **Profile & Safety ID:** Blood group, emergency contact, readiness stats, and dark navy theme toggle.
 
 ## Project Structure
 
@@ -38,7 +38,7 @@ app/src/main/java/com/needora/app/
     viewmodel/NeedoraViewModel.kt
     navigation/NeedoraNavGraph.kt
     components/NeedoraComponents.kt
-    screens/ (Home, Explore, ServiceDetail, Bookings, Profile)
+    screens/ (Splash, Home, Alerts, AlertDetail, Shelters, ShelterDetail, Help, Profile)
 app/src/test/java/com/needora/app/NeedoraViewModelTest.kt
 app/src/androidTest/java/com/needora/app/ExampleInstrumentedTest.kt
 ```

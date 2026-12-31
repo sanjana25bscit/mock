@@ -52,12 +52,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.needora.app.R
-import com.needora.app.ui.theme.CoralAccent
-import com.needora.app.ui.theme.SoftGoldAccent
-import com.needora.app.ui.theme.TealContainerLight
-import com.needora.app.ui.theme.TealDeep
-import com.needora.app.ui.theme.TealGlow
-import com.needora.app.ui.theme.TealMid
+import com.needora.app.ui.theme.BlueBright
+import com.needora.app.ui.theme.BlueContainerLight
+import com.needora.app.ui.theme.BlueDeep
+import com.needora.app.ui.theme.BlueGlow
+import com.needora.app.ui.theme.BlueMid
+import com.needora.app.ui.theme.BlueSky
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -138,10 +138,10 @@ fun NeedoraSplashScreen(
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        TealDeep,
-                        TealMid,
-                        Color(0xFF0A5C63),
-                        Color(0xFF063339)
+                        BlueDeep,
+                        BlueMid,
+                        Color(0xFF1565C0),
+                        Color(0xFF0A2450)
                     )
                 )
             )
@@ -153,7 +153,7 @@ fun NeedoraSplashScreen(
             val center = Offset(size.width * 0.5f, size.height * 0.42f)
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(TealGlow.copy(alpha = 0.28f), Color.Transparent),
+                    colors = listOf(BlueGlow.copy(alpha = 0.30f), Color.Transparent),
                     center = center,
                     radius = size.minDimension * 0.72f
                 ),
@@ -162,7 +162,7 @@ fun NeedoraSplashScreen(
             )
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(SoftGoldAccent.copy(alpha = 0.14f), Color.Transparent),
+                    colors = listOf(BlueSky.copy(alpha = 0.16f), Color.Transparent),
                     center = Offset(size.width * 0.85f, size.height * 0.14f),
                     radius = size.minDimension * 0.55f
                 ),
@@ -201,7 +201,7 @@ fun NeedoraSplashScreen(
                         .size(126.dp)
                         .scale(pulseRadius)
                         .clip(CircleShape)
-                        .background(SoftGoldAccent.copy(alpha = pulseAlpha))
+                        .background(BlueSky.copy(alpha = pulseAlpha))
                 )
                 // Soft translucent emblem ring
                 Box(
@@ -257,7 +257,7 @@ fun NeedoraSplashScreen(
                         .clip(RoundedCornerShape(999.dp))
                         .background(
                             Brush.horizontalGradient(
-                                colors = listOf(CoralAccent, SoftGoldAccent)
+                                colors = listOf(BlueSky, Color.White)
                             )
                         )
                 )
@@ -271,7 +271,7 @@ fun NeedoraSplashScreen(
                     fontWeight = FontWeight.Normal,
                     letterSpacing = 0.2.sp
                 ),
-                color = TealContainerLight,
+                color = BlueContainerLight,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.alpha(taglineAlpha.value)
             )
@@ -301,7 +301,7 @@ fun NeedoraSplashScreen(
                         .clip(RoundedCornerShape(999.dp))
                         .background(
                             Brush.horizontalGradient(
-                                colors = listOf(SoftGoldAccent, Color.White)
+                                colors = listOf(BlueBright, Color.White)
                             )
                         )
                 )
@@ -320,7 +320,7 @@ fun NeedoraSplashScreen(
                         modifier = Modifier
                             .size(7.dp)
                             .clip(CircleShape)
-                            .background(SoftGoldAccent)
+                            .background(BlueSky)
                     )
                     Text(
                         text = stringResource(id = R.string.splash_trust_note),

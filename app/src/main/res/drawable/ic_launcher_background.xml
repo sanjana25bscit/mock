@@ -4,17 +4,14 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Deep relief-teal protective base -->
     <path
-        android:fillColor="#073B42"
+        android:fillColor="#0B2A5B"
         android:pathData="M0,0h108v108h-108z" />
-    <!-- Soft outer horizon arc -->
     <path
-        android:fillColor="#0B6E75"
-        android:pathData="M0,58 C24,40 62,76 108,48 L108,108 L0,108 Z" />
-    <!-- Calm mist glow -->
+        android:fillColor="#1565C0"
+        android:pathData="M0,56 C26,38 66,76 108,44 L108,108 L0,108 Z" />
     <path
-        android:fillColor="#14919B"
+        android:fillColor="#3B82F6"
         android:fillAlpha="0.32"
         android:pathData="M54,10 A44,44 0 1,1 53.99,10 Z" />
 </vector>

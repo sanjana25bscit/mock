@@ -3,46 +3,93 @@ package com.needora.app.model
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 
-data class ServiceCategory(
+enum class AlertSeverity(val label: String) {
+    CRITICAL("Critical"),
+    WARNING("Warning"),
+    ADVISORY("Advisory"),
+    SAFE("All Clear")
+}
+
+data class DisasterAlert(
+    val id: String,
+    val title: String,
+    val area: String,
+    val severity: AlertSeverity,
+    val category: String,
+    val issuedAgo: String,
+    val distanceKm: Double,
+    val summary: String,
+    val actionSteps: List<String>,
+    val source: String
+)
+
+enum class ShelterStatus(val label: String) {
+    OPEN("Open"),
+    LIMITED("Filling Fast"),
+    FULL("Full")
+}
+
+data class ShelterLocation(
     val id: String,
     val name: String,
+    val address: String,
+    val distanceKm: Double,
+    val capacity: Int,
+    val occupied: Int,
+    val status: ShelterStatus,
+    val facilities: List<String>,
+    val contactPhone: String,
+    val openHours: String,
+    val isVerified: Boolean = true
+) {
+    val availableBeds: Int get() = (capacity - occupied).coerceAtLeast(0)
+    val occupancyFraction: Float
+        get() = if (capacity == 0) 0f else (occupied.toFloat() / capacity).coerceIn(0f, 1f)
+}
+
+data class QuickActionCategory(
+    val id: String,
+    val label: String,
     val icon: ImageVector,
     val accentColor: Color
 )
 
-data class ServiceItem(
-    val id: String,
-    val categoryId: String,
-    val title: String,
-    val providerName: String,
-    val rating: Double,
-    val reviewCount: Int,
-    val priceUsd: Int,
-    val durationMinutes: Int,
-    val distanceKm: Double,
-    val summary: String,
-    val includedItems: List<String>,
-    val availableSlots: List<String>,
-    val isFeatured: Boolean = false,
-    val badgeText: String? = null
-)
-
-enum class BookingStatus(val label: String) {
-    UPCOMING("Upcoming"),
-    COMPLETED("Completed"),
-    CANCELLED("Cancelled")
+enum class ReliefCategory(val label: String) {
+    RESCUE("Rescue / SOS"),
+    MEDICAL("Medical Aid"),
+    FOOD_WATER("Food & Water"),
+    SHELTER("Shelter Spot"),
+    POWER("Power Outage")
 }
 
-data class Booking(
+enum class RequestStatus(val label: String) {
+    ACTIVE("Active"),
+    DISPATCHED("Dispatched"),
+    RESOLVED("Resolved")
+}
+
+data class ReliefRequest(
     val id: String,
-    val serviceId: String,
-    val serviceTitle: String,
-    val providerName: String,
-    val dateLabel: String,
-    val timeSlot: String,
-    val address: String,
-    val totalUsd: Int,
-    val status: BookingStatus
+    val category: ReliefCategory,
+    val title: String,
+    val location: String,
+    val notes: String,
+    val submittedAgo: String,
+    val peopleCount: Int,
+    val status: RequestStatus
+)
+
+data class EmergencyContact(
+    val id: String,
+    val name: String,
+    val subtitle: String,
+    val number: String
+)
+
+data class PreparednessItem(
+    val id: String,
+    val title: String,
+    val subtitle: String
 )
 
 data class UserProfile(
@@ -50,53 +97,88 @@ data class UserProfile(
     val email: String,
     val phone: String,
     val primaryAddress: String,
+    val bloodGroup: String,
+    val emergencyContactName: String,
+    val emergencyContactPhone: String,
     val memberSince: String
 )
 
-enum class ExploreSortOption(val label: String) {
-    RECOMMENDED("Recommended"),
-    TOP_RATED("Top Rated"),
-    PRICE_LOW_TO_HIGH("Lowest Price"),
-    NEAREST("Nearest")
+enum class ShelterFilter(val label: String) {
+    ALL("All"),
+    OPEN("Open Now"),
+    MEDICAL("Medical"),
+    FOOD("Food & Water"),
+    FAMILY("Family Safe")
 }
 
 data class NeedoraUiState(
-    val categories: List<ServiceCategory> = emptyList(),
-    val services: List<ServiceItem> = emptyList(),
-    val bookings: List<Booking> = emptyList(),
-    val favoriteServiceIds: Set<String> = emptySet(),
-    val selectedCategoryId: String? = null,
-    val searchQuery: String = "",
-    val sortOption: ExploreSortOption = ExploreSortOption.RECOMMENDED,
+    val quickActions: List<QuickActionCategory> = emptyList(),
+    val alerts: List<DisasterAlert> = emptyList(),
+    val shelters: List<ShelterLocation> = emptyList(),
+    val requests: List<ReliefRequest> = emptyList(),
+    val emergencyContacts: List<EmergencyContact> = emptyList(),
+    val preparednessItems: List<PreparednessItem> = emptyList(),
+    val checkedPreparednessIds: Set<String> = emptySet(),
+    val savedShelterIds: Set<String> = emptySet(),
+    val selectedSeverityFilter: AlertSeverity? = null,
+    val alertSearchQuery: String = "",
+    val selectedShelterFilter: ShelterFilter = ShelterFilter.ALL,
+    val shelterSearchQuery: String = "",
+    val lastRequestId: String? = null,
     val profile: UserProfile = UserProfile(
         name = "Sanjana Nair",
         email = "sanjana@needora.app",
         phone = "+91 98765 43210",
-        primaryAddress = "42 Residency Road, Bengaluru",
+        primaryAddress = "Indiranagar, Bengaluru",
+        bloodGroup = "O+",
+        emergencyContactName = "Riya Nair",
+        emergencyContactPhone = "+91 98450 11223",
         memberSince = "Member since 2026"
     ),
-    val isDarkTheme: Boolean = false,
-    val lastBookedId: String? = null
+    val isDarkTheme: Boolean = false
 ) {
-    val upcomingBookingsCount: Int
-        get() = bookings.count { it.status == BookingStatus.UPCOMING }
+    val criticalAlertsCount: Int
+        get() = alerts.count { it.severity == AlertSeverity.CRITICAL }
 
-    val filteredServices: List<ServiceItem>
+    val activeRequestsCount: Int
+        get() = requests.count { it.status != RequestStatus.RESOLVED }
+
+    val openSheltersCount: Int
+        get() = shelters.count { it.status != ShelterStatus.FULL }
+
+    val preparednessProgress: Float
+        get() = if (preparednessItems.isEmpty()) 0f
+        else checkedPreparednessIds.size.toFloat() / preparednessItems.size
+
+    val filteredAlerts: List<DisasterAlert>
         get() {
-            val normalizedQuery = searchQuery.trim().lowercase()
-            val matching = services.filter { service ->
-                val matchesCategory = selectedCategoryId == null || service.categoryId == selectedCategoryId
-                val matchesQuery = normalizedQuery.isEmpty() ||
-                    service.title.lowercase().contains(normalizedQuery) ||
-                    service.providerName.lowercase().contains(normalizedQuery) ||
-                    service.summary.lowercase().contains(normalizedQuery)
-                matchesCategory && matchesQuery
+            val q = alertSearchQuery.trim().lowercase()
+            return alerts.filter { alert ->
+                val matchesSeverity = selectedSeverityFilter == null || alert.severity == selectedSeverityFilter
+                val matchesQuery = q.isEmpty() ||
+                    alert.title.lowercase().contains(q) ||
+                    alert.area.lowercase().contains(q) ||
+                    alert.category.lowercase().contains(q)
+                matchesSeverity && matchesQuery
             }
-            return when (sortOption) {
-                ExploreSortOption.RECOMMENDED -> matching.sortedByDescending { it.isFeatured }
-                ExploreSortOption.TOP_RATED -> matching.sortedByDescending { it.rating }
-                ExploreSortOption.PRICE_LOW_TO_HIGH -> matching.sortedBy { it.priceUsd }
-                ExploreSortOption.NEAREST -> matching.sortedBy { it.distanceKm }
+        }
+
+    val filteredShelters: List<ShelterLocation>
+        get() {
+            val q = shelterSearchQuery.trim().lowercase()
+            return shelters.filter { shelter ->
+                val matchesFilter = when (selectedShelterFilter) {
+                    ShelterFilter.ALL -> true
+                    ShelterFilter.OPEN -> shelter.status == ShelterStatus.OPEN
+                    ShelterFilter.MEDICAL -> shelter.facilities.any { it.contains("Medical", ignoreCase = true) }
+                    ShelterFilter.FOOD -> shelter.facilities.any { it.contains("Food", ignoreCase = true) || it.contains("Water", ignoreCase = true) }
+                    ShelterFilter.FAMILY -> shelter.facilities.any { it.contains("Family", ignoreCase = true) }
+                }
+                val matchesQuery = q.isEmpty() ||
+                    shelter.name.lowercase().contains(q) ||
+                    shelter.address.lowercase().contains(q) ||
+                    shelter.facilities.any { it.lowercase().contains(q) }
+                matchesFilter && matchesQuery
             }
         }
 }

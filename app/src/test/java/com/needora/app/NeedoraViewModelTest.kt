@@ -1,57 +1,71 @@
 package com.needora.app
 
-import com.needora.app.model.BookingStatus
-import com.needora.app.model.ExploreSortOption
+import com.needora.app.model.AlertSeverity
+import com.needora.app.model.ReliefCategory
+import com.needora.app.model.RequestStatus
+import com.needora.app.model.ShelterFilter
+import com.needora.app.model.ShelterStatus
 import com.needora.app.ui.viewmodel.NeedoraViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NeedoraViewModelTest {
 
     @Test
-    fun filterByCategory_returnsMatchingServices() {
+    fun filterAlertsBySeverity_returnsMatchingOnly() {
         val vm = NeedoraViewModel()
-        vm.setCategoryFilter("cleaning")
-        val filtered = vm.uiState.value.filteredServices
-        assertTrue(filtered.isNotEmpty())
-        assertTrue(filtered.all { it.categoryId == "cleaning" })
+        vm.selectSeverityFilter(AlertSeverity.CRITICAL)
+        val alerts = vm.uiState.value.filteredAlerts
+        assertTrue(alerts.isNotEmpty())
+        assertTrue(alerts.all { it.severity == AlertSeverity.CRITICAL })
     }
 
     @Test
-    fun sortByLowestPrice_ordersAscending() {
+    fun filterSheltersOpen_excludesFullShelters() {
         val vm = NeedoraViewModel()
-        vm.updateSortOption(ExploreSortOption.PRICE_LOW_TO_HIGH)
-        val prices = vm.uiState.value.filteredServices.map { it.priceUsd }
-        assertEquals(prices.sorted(), prices)
+        vm.selectShelterFilter(ShelterFilter.OPEN)
+        val shelters = vm.uiState.value.filteredShelters
+        assertTrue(shelters.isNotEmpty())
+        assertTrue(shelters.all { it.status == ShelterStatus.OPEN })
     }
 
     @Test
-    fun toggleFavorite_addsAndRemovesServiceId() {
+    fun toggleSavedShelter_updatesBookmarkSet() {
         val vm = NeedoraViewModel()
-        val id = "srv_leak_fix"
-        assertFalse(id in vm.uiState.value.favoriteServiceIds)
-        vm.toggleFavorite(id)
-        assertTrue(id in vm.uiState.value.favoriteServiceIds)
-        vm.toggleFavorite(id)
-        assertFalse(id in vm.uiState.value.favoriteServiceIds)
+        val id = "sh_arena_03"
+        assertFalse(id in vm.uiState.value.savedShelterIds)
+        vm.toggleSavedShelter(id)
+        assertTrue(id in vm.uiState.value.savedShelterIds)
+        vm.toggleSavedShelter(id)
+        assertFalse(id in vm.uiState.value.savedShelterIds)
     }
 
     @Test
-    fun createAndCancelBooking_updatesState() {
+    fun submitAndResolveReliefRequest_updatesState() {
         val vm = NeedoraViewModel()
-        val service = vm.getServiceById("srv_ac_service")
-        assertNotNull(service)
+        val initialCount = vm.uiState.value.requests.size
+        val created = vm.submitReliefRequest(
+            category = ReliefCategory.MEDICAL,
+            title = "Need first aid kit",
+            location = "MG Road",
+            notes = "Urgent supplies",
+            peopleCount = 2
+        )
+        assertEquals(initialCount + 1, vm.uiState.value.requests.size)
+        assertEquals(RequestStatus.ACTIVE, created.status)
 
-        val initialCount = vm.uiState.value.bookings.size
-        val created = vm.createBooking(service!!, "Tomorrow", "01:00 PM")
-        assertEquals(initialCount + 1, vm.uiState.value.bookings.size)
-        assertEquals(BookingStatus.UPCOMING, created.status)
+        vm.markRequestResolved(created.id)
+        val updated = vm.uiState.value.requests.first { it.id == created.id }
+        assertEquals(RequestStatus.RESOLVED, updated.status)
+    }
 
-        vm.cancelBooking(created.id)
-        val updated = vm.uiState.value.bookings.first { it.id == created.id }
-        assertEquals(BookingStatus.CANCELLED, updated.status)
+    @Test
+    fun togglePreparednessItem_changesProgress() {
+        val vm = NeedoraViewModel()
+        val before = vm.uiState.value.preparednessProgress
+        vm.togglePreparednessItem("pp_docs")
+        assertTrue(vm.uiState.value.preparednessProgress > before)
     }
 }

@@ -20,27 +20,26 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.needora.app.model.ExploreSortOption
 import com.needora.app.model.NeedoraUiState
+import com.needora.app.model.ShelterFilter
 import com.needora.app.ui.components.EmptyStateCard
-import com.needora.app.ui.components.ServiceCard
+import com.needora.app.ui.components.ShelterCard
 
 @Composable
-fun ExploreScreen(
+fun SheltersScreen(
     uiState: NeedoraUiState,
     onSearchQueryChange: (String) -> Unit,
-    onCategorySelected: (String?) -> Unit,
-    onSortSelected: (ExploreSortOption) -> Unit,
-    onServiceClick: (String) -> Unit,
-    onFavoriteClick: (String) -> Unit,
+    onFilterSelected: (ShelterFilter) -> Unit,
+    onBookmarkClick: (String) -> Unit,
+    onShelterClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val categoryMap = uiState.categories.associateBy { it.id }
-    val filtered = uiState.filteredServices
+    val shelters = uiState.filteredShelters
 
     Column(modifier = modifier.fillMaxSize()) {
         Column(
@@ -49,26 +48,35 @@ fun ExploreScreen(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                text = "Explore services",
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onBackground
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = "Safe Shelters",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Text(
+                    text = "Verified relief centers with live bed availability",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
             OutlinedTextField(
-                value = uiState.searchQuery,
+                value = uiState.shelterSearchQuery,
                 onValueChange = onSearchQueryChange,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
                 singleLine = true,
-                placeholder = { Text("Search by service or provider") },
-                leadingIcon = {
-                    Icon(imageVector = Icons.Rounded.Search, contentDescription = null)
-                },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface
+                ),
+                placeholder = { Text("Search shelter name, area, facility...") },
+                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                 trailingIcon = {
-                    if (uiState.searchQuery.isNotEmpty()) {
+                    if (uiState.shelterSearchQuery.isNotEmpty()) {
                         IconButton(onClick = { onSearchQueryChange("") }) {
-                            Icon(imageVector = Icons.Rounded.Close, contentDescription = "Clear search")
+                            Icon(Icons.Rounded.Close, contentDescription = "Clear search")
                         }
                     }
                 }
@@ -76,66 +84,45 @@ fun ExploreScreen(
         }
 
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            item {
+            items(ShelterFilter.entries) { filter ->
                 FilterChip(
-                    selected = uiState.selectedCategoryId == null,
-                    onClick = { onCategorySelected(null) },
-                    label = { Text("All") }
-                )
-            }
-            items(uiState.categories, key = { it.id }) { category ->
-                FilterChip(
-                    selected = uiState.selectedCategoryId == category.id,
-                    onClick = { onCategorySelected(category.id) },
-                    label = { Text(category.name) }
-                )
-            }
-        }
-
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items(ExploreSortOption.entries) { option ->
-                FilterChip(
-                    selected = uiState.sortOption == option,
-                    onClick = { onSortSelected(option) },
-                    label = { Text(option.label) }
+                    selected = uiState.selectedShelterFilter == filter,
+                    onClick = { onFilterSelected(filter) },
+                    label = { Text(filter.label) }
                 )
             }
         }
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
                 Text(
-                    text = "${filtered.size} ${if (filtered.size == 1) "service" else "services"} available",
+                    text = "${shelters.size} ${if (shelters.size == 1) "center" else "centers"} listed",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
-            if (filtered.isEmpty()) {
+            if (shelters.isEmpty()) {
                 item {
                     EmptyStateCard(
-                        title = "No matching services",
-                        subtitle = "Try clearing your search or selecting another category."
+                        title = "No matching shelters",
+                        subtitle = "Try clearing filters to view all verified relief centers."
                     )
                 }
             } else {
-                items(filtered, key = { it.id }) { service ->
-                    ServiceCard(
-                        service = service,
-                        category = categoryMap[service.categoryId],
-                        isFavorite = service.id in uiState.favoriteServiceIds,
-                        onFavoriteClick = { onFavoriteClick(service.id) },
-                        onClick = { onServiceClick(service.id) }
+                items(shelters, key = { it.id }) { shelter ->
+                    ShelterCard(
+                        shelter = shelter,
+                        isSaved = shelter.id in uiState.savedShelterIds,
+                        onBookmarkClick = { onBookmarkClick(shelter.id) },
+                        onClick = { onShelterClick(shelter.id) }
                     )
                 }
             }

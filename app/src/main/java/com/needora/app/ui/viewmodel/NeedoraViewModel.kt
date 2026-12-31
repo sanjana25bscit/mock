@@ -2,11 +2,14 @@ package com.needora.app.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import com.needora.app.data.NeedoraRepository
-import com.needora.app.model.Booking
-import com.needora.app.model.BookingStatus
-import com.needora.app.model.ExploreSortOption
+import com.needora.app.model.AlertSeverity
+import com.needora.app.model.DisasterAlert
 import com.needora.app.model.NeedoraUiState
-import com.needora.app.model.ServiceItem
+import com.needora.app.model.ReliefCategory
+import com.needora.app.model.ReliefRequest
+import com.needora.app.model.RequestStatus
+import com.needora.app.model.ShelterFilter
+import com.needora.app.model.ShelterLocation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,105 +18,108 @@ import java.util.concurrent.atomic.AtomicInteger
 
 class NeedoraViewModel : ViewModel() {
 
-    private val nextBookingNumber = AtomicInteger(1003)
+    private val nextRequestNumber = AtomicInteger(2042)
 
     private val _uiState = MutableStateFlow(
         NeedoraUiState(
-            categories = NeedoraRepository.categories,
-            services = NeedoraRepository.services,
-            bookings = NeedoraRepository.initialBookings,
-            favoriteServiceIds = setOf("srv_deep_clean", "srv_ac_service")
+            quickActions = NeedoraRepository.quickActions,
+            alerts = NeedoraRepository.alerts,
+            shelters = NeedoraRepository.shelters,
+            requests = NeedoraRepository.initialRequests,
+            emergencyContacts = NeedoraRepository.emergencyContacts,
+            preparednessItems = NeedoraRepository.preparednessItems,
+            checkedPreparednessIds = setOf("pp_water", "pp_kit", "pp_power"),
+            savedShelterIds = setOf("sh_civic_01")
         )
     )
     val uiState: StateFlow<NeedoraUiState> = _uiState.asStateFlow()
 
-    fun getServiceById(serviceId: String): ServiceItem? {
-        return _uiState.value.services.find { it.id == serviceId }
+    fun getAlertById(alertId: String): DisasterAlert? =
+        _uiState.value.alerts.find { it.id == alertId }
+
+    fun getShelterById(shelterId: String): ShelterLocation? =
+        _uiState.value.shelters.find { it.id == shelterId }
+
+    fun selectSeverityFilter(severity: AlertSeverity?) {
+        _uiState.update { it.copy(selectedSeverityFilter = severity) }
     }
 
-    fun selectCategory(categoryId: String?) {
+    fun updateAlertSearchQuery(query: String) {
+        _uiState.update { it.copy(alertSearchQuery = query) }
+    }
+
+    fun selectShelterFilter(filter: ShelterFilter) {
+        _uiState.update { it.copy(selectedShelterFilter = filter) }
+    }
+
+    fun updateShelterSearchQuery(query: String) {
+        _uiState.update { it.copy(shelterSearchQuery = query) }
+    }
+
+    fun toggleSavedShelter(shelterId: String) {
         _uiState.update { state ->
-            val next = if (state.selectedCategoryId == categoryId) null else categoryId
-            state.copy(selectedCategoryId = next)
-        }
-    }
-
-    fun setCategoryFilter(categoryId: String?) {
-        _uiState.update { it.copy(selectedCategoryId = categoryId) }
-    }
-
-    fun updateSearchQuery(query: String) {
-        _uiState.update { it.copy(searchQuery = query) }
-    }
-
-    fun updateSortOption(option: ExploreSortOption) {
-        _uiState.update { it.copy(sortOption = option) }
-    }
-
-    fun toggleFavorite(serviceId: String) {
-        _uiState.update { state ->
-            val updated = if (serviceId in state.favoriteServiceIds) {
-                state.favoriteServiceIds - serviceId
+            val updated = if (shelterId in state.savedShelterIds) {
+                state.savedShelterIds - shelterId
             } else {
-                state.favoriteServiceIds + serviceId
+                state.savedShelterIds + shelterId
             }
-            state.copy(favoriteServiceIds = updated)
+            state.copy(savedShelterIds = updated)
         }
     }
 
-    fun createBooking(
-        service: ServiceItem,
-        dateLabel: String,
-        timeSlot: String
-    ): Booking {
-        val booking = Booking(
-            id = "bk_${nextBookingNumber.getAndIncrement()}",
-            serviceId = service.id,
-            serviceTitle = service.title,
-            providerName = service.providerName,
-            dateLabel = dateLabel,
-            timeSlot = timeSlot,
-            address = _uiState.value.profile.primaryAddress,
-            totalUsd = service.priceUsd,
-            status = BookingStatus.UPCOMING
+    fun togglePreparednessItem(itemId: String) {
+        _uiState.update { state ->
+            val updated = if (itemId in state.checkedPreparednessIds) {
+                state.checkedPreparednessIds - itemId
+            } else {
+                state.checkedPreparednessIds + itemId
+            }
+            state.copy(checkedPreparednessIds = updated)
+        }
+    }
+
+    fun submitReliefRequest(
+        category: ReliefCategory,
+        title: String,
+        location: String,
+        notes: String,
+        peopleCount: Int = 1
+    ): ReliefRequest {
+        val request = ReliefRequest(
+            id = "REQ-${nextRequestNumber.getAndIncrement()}",
+            category = category,
+            title = title.ifBlank { category.label },
+            location = location.ifBlank { _uiState.value.profile.primaryAddress },
+            notes = notes.ifBlank { "Priority assistance requested via Needora." },
+            submittedAgo = "Just now",
+            peopleCount = peopleCount.coerceAtLeast(1),
+            status = RequestStatus.ACTIVE
         )
         _uiState.update { state ->
             state.copy(
-                bookings = listOf(booking) + state.bookings,
-                lastBookedId = booking.id
+                requests = listOf(request) + state.requests,
+                lastRequestId = request.id
             )
         }
-        return booking
+        return request
     }
 
-    fun cancelBooking(bookingId: String) {
+    fun markRequestResolved(requestId: String) {
         _uiState.update { state ->
             state.copy(
-                bookings = state.bookings.map { booking ->
-                    if (booking.id == bookingId) {
-                        booking.copy(status = BookingStatus.CANCELLED)
-                    } else {
-                        booking
-                    }
+                requests = state.requests.map { request ->
+                    if (request.id == requestId) request.copy(status = RequestStatus.RESOLVED)
+                    else request
                 }
             )
         }
     }
 
-    fun rebookService(booking: Booking): Booking? {
-        val service = getServiceById(booking.serviceId) ?: return null
-        return createBooking(
-            service = service,
-            dateLabel = "Tomorrow",
-            timeSlot = service.availableSlots.firstOrNull() ?: "10:00 AM"
-        )
+    fun dismissLastRequestBanner() {
+        _uiState.update { it.copy(lastRequestId = null) }
     }
 
     fun toggleDarkTheme() {
         _uiState.update { it.copy(isDarkTheme = !it.isDarkTheme) }
-    }
-
-    fun clearLastBookedBanner() {
-        _uiState.update { it.copy(lastBookedId = null) }
     }
 }
