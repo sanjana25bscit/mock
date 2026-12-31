@@ -78,6 +78,7 @@ fun HomeScreen(
     onAlertClick: (String) -> Unit,
     onShelterClick: (String) -> Unit,
     onCategoryClick: (String) -> Unit = {},
+    onGuideRead: (String) -> Unit = {},
     onBookmarkShelterClick: (String) -> Unit,
     onRequestClick: (String) -> Unit = {},
     onProfileClick: () -> Unit,
@@ -497,7 +498,10 @@ fun HomeScreen(
                     items(uiState.preparednessResources, key = { it.id }) { resource ->
                         PreparednessResourceCard(
                             resource = resource,
-                            onClick = { selectedResource = resource }
+                            onClick = {
+                                onGuideRead(resource.id)
+                                selectedResource = resource
+                            }
                         )
                     }
                 }

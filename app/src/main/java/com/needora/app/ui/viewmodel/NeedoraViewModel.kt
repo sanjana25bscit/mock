@@ -2,6 +2,7 @@ package com.needora.app.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import com.needora.app.data.NeedoraRepository
+import com.needora.app.data.SavedProgressSnapshot
 import com.needora.app.model.AlertSeverity
 import com.needora.app.model.ChecklistGroup
 import com.needora.app.model.DisasterAlert
@@ -20,6 +21,7 @@ import com.needora.app.model.RequestUrgency
 import com.needora.app.model.ShelterFilter
 import com.needora.app.model.ShelterLocation
 import com.needora.app.model.StatusUpdateEvent
+import com.needora.app.model.UserActivityLog
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,6 +32,7 @@ class NeedoraViewModel : ViewModel() {
 
     private val nextRequestNumber = AtomicInteger(2042)
     private val nextChecklistNumber = AtomicInteger(100)
+    private val nextLogNumber = AtomicInteger(1)
 
     private val _uiState = MutableStateFlow(
         NeedoraUiState(
@@ -85,7 +88,19 @@ class NeedoraViewModel : ViewModel() {
             } else {
                 newResult
             }
-            state.copy(quizResults = state.quizResults + (quizId to best))
+            val quizTitle = state.quizzes.find { it.id == quizId }?.title ?: "Safety Quiz"
+            val log = UserActivityLog(
+                id = "log_${System.currentTimeMillis()}_${nextLogNumber.getAndIncrement()}",
+                type = "QUIZ",
+                title = "Quiz: $quizTitle",
+                subtitle = "Scored ${newResult.correctCount}/${newResult.totalCount} (${newResult.percentage}%)",
+                badge = newResult.statusLabel,
+                timestamp = "Saved locally"
+            )
+            state.copy(
+                quizResults = state.quizResults + (quizId to best),
+                userActivityLogs = (listOf(log) + state.userActivityLogs).take(40)
+            )
         }
     }
 
@@ -107,9 +122,100 @@ class NeedoraViewModel : ViewModel() {
             } else {
                 state.completedActivityIds
             }
+            val log = UserActivityLog(
+                id = "log_${System.currentTimeMillis()}_${nextLogNumber.getAndIncrement()}",
+                type = "DRILL",
+                title = "Drill: ${activity.title}",
+                subtitle = if (isCorrect) "Validated correct (+${activity.points} XP)" else "Attempt logged — retry available",
+                badge = if (isCorrect) "Completed" else "Retry",
+                timestamp = "Saved locally"
+            )
             state.copy(
                 drillResults = state.drillResults + (activityId to attemptResult),
-                completedActivityIds = updatedCompleted
+                completedActivityIds = updatedCompleted,
+                userActivityLogs = (listOf(log) + state.userActivityLogs).take(40)
+            )
+        }
+    }
+
+    fun markGuideRead(guideId: String) {
+        _uiState.update { state ->
+            if (guideId in state.readGuideIds) return@update state
+            val guide = state.preparednessResources.find { it.id == guideId } ?: return@update state
+            val log = UserActivityLog(
+                id = "log_${System.currentTimeMillis()}_${nextLogNumber.getAndIncrement()}",
+                type = "LEARN",
+                title = "Read: ${guide.title}",
+                subtitle = "${guide.category} · Safety guide completed",
+                badge = "Read",
+                timestamp = "Saved locally"
+            )
+            state.copy(
+                readGuideIds = state.readGuideIds + guideId,
+                userActivityLogs = (listOf(log) + state.userActivityLogs).take(40)
+            )
+        }
+    }
+
+    fun markCategoryReviewed(categoryId: String) {
+        _uiState.update { state ->
+            if (categoryId in state.reviewedCategoryIds) return@update state
+            val cat = state.disasterCategories.find { it.id == categoryId } ?: return@update state
+            val log = UserActivityLog(
+                id = "log_${System.currentTimeMillis()}_${nextLogNumber.getAndIncrement()}",
+                type = "LEARN",
+                title = "Reviewed: ${cat.name} Playbook",
+                subtitle = "${cat.riskBadge} · Prevention & response steps",
+                badge = "Learned",
+                timestamp = "Saved locally"
+            )
+            state.copy(
+                reviewedCategoryIds = state.reviewedCategoryIds + categoryId,
+                userActivityLogs = (listOf(log) + state.userActivityLogs).take(40)
+            )
+        }
+    }
+
+    fun restoreSavedProgress(snapshot: SavedProgressSnapshot) {
+        _uiState.update { state ->
+            state.copy(
+                quizResults = snapshot.quizResults,
+                drillResults = snapshot.drillResults,
+                completedActivityIds = snapshot.completedActivityIds,
+                readGuideIds = snapshot.readGuideIds,
+                reviewedCategoryIds = snapshot.reviewedCategoryIds,
+                savedShelterIds = snapshot.savedShelterIds,
+                userActivityLogs = snapshot.userActivityLogs,
+                isDarkTheme = snapshot.isDarkTheme
+            )
+        }
+    }
+
+    fun exportProgressSnapshot(): SavedProgressSnapshot {
+        val state = _uiState.value
+        return SavedProgressSnapshot(
+            quizResults = state.quizResults,
+            drillResults = state.drillResults,
+            completedActivityIds = state.completedActivityIds,
+            readGuideIds = state.readGuideIds,
+            reviewedCategoryIds = state.reviewedCategoryIds,
+            savedShelterIds = state.savedShelterIds,
+            userActivityLogs = state.userActivityLogs,
+            isDarkTheme = state.isDarkTheme
+        )
+    }
+
+    fun resetAllSavedProgress() {
+        _uiState.update { state ->
+            state.copy(
+                quizResults = emptyMap(),
+                drillResults = emptyMap(),
+                completedActivityIds = emptySet(),
+                readGuideIds = emptySet(),
+                reviewedCategoryIds = emptySet(),
+                userActivityLogs = emptyList(),
+                checkedPreparednessIds = emptySet(),
+                preparednessItems = NeedoraRepository.preparednessItems
             )
         }
     }
@@ -194,12 +300,25 @@ class NeedoraViewModel : ViewModel() {
 
     fun togglePreparednessItem(itemId: String) {
         _uiState.update { state ->
-            val updated = if (itemId in state.checkedPreparednessIds) {
-                state.checkedPreparednessIds - itemId
-            } else {
+            val checking = itemId !in state.checkedPreparednessIds
+            val updated = if (checking) {
                 state.checkedPreparednessIds + itemId
+            } else {
+                state.checkedPreparednessIds - itemId
             }
-            state.copy(checkedPreparednessIds = updated)
+            val itemTitle = state.preparednessItems.find { it.id == itemId }?.title ?: "Checklist item"
+            val log = UserActivityLog(
+                id = "log_${System.currentTimeMillis()}_${nextLogNumber.getAndIncrement()}",
+                type = "CHECKLIST",
+                title = if (checking) "Packed: $itemTitle" else "Unchecked: $itemTitle",
+                subtitle = "Emergency kit ${updated.size}/${state.preparednessItems.size} ready",
+                badge = if (checking) "Done" else "Pending",
+                timestamp = "Saved locally"
+            )
+            state.copy(
+                checkedPreparednessIds = updated,
+                userActivityLogs = (listOf(log) + state.userActivityLogs).take(40)
+            )
         }
     }
 

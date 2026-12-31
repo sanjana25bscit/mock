@@ -60,6 +60,7 @@ import com.needora.app.ui.theme.BlueMid
 fun LearnScreen(
     uiState: NeedoraUiState,
     onTogglePreparedness: (String) -> Unit,
+    onGuideRead: (String) -> Unit = {},
     onCategoryClick: (String) -> Unit = {},
     onOpenFullChecklistClick: () -> Unit = {},
     onOpenQuizzesClick: () -> Unit = {},
@@ -315,7 +316,10 @@ fun LearnScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(18.dp))
-                    .clickable { activeGuide = resource },
+                    .clickable {
+                        onGuideRead(resource.id)
+                        activeGuide = resource
+                    },
                 shape = RoundedCornerShape(18.dp),
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),

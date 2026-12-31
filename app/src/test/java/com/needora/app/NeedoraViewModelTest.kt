@@ -303,4 +303,33 @@ class NeedoraViewModelTest {
         assertEquals(100, vm.uiState.value.overallQuizAccuracyPercent)
         assertTrue(vm.uiState.value.overallCompletionPercent > 0)
     }
+
+    @Test
+    fun learningProgressAndSnapshot_roundTripAndResetCleanly() {
+        val vm = NeedoraViewModel()
+        val guideId = vm.uiState.value.preparednessResources.first().id
+        val catId = vm.uiState.value.disasterCategories.first().id
+        val quiz = vm.uiState.value.quizzes.first()
+
+        vm.markGuideRead(guideId)
+        vm.markCategoryReviewed(catId)
+        vm.recordQuizResult(quiz.id, correctCount = 3, totalCount = quiz.questions.size)
+        vm.togglePreparednessItem("pp_docs")
+
+        assertTrue(vm.uiState.value.learningProgressPercent > 0)
+        assertTrue(vm.uiState.value.userActivityLogs.size >= 4)
+
+        val snapshot = vm.exportProgressSnapshot()
+        val restored = NeedoraViewModel()
+        restored.restoreSavedProgress(snapshot)
+        assertEquals(setOf(guideId), restored.uiState.value.readGuideIds)
+        assertEquals(setOf(catId), restored.uiState.value.reviewedCategoryIds)
+        assertEquals(3, restored.uiState.value.quizResults[quiz.id]?.correctCount)
+        assertEquals(snapshot.userActivityLogs.size, restored.uiState.value.userActivityLogs.size)
+
+        restored.resetAllSavedProgress()
+        assertEquals(0, restored.uiState.value.completedQuizzesCount)
+        assertEquals(0, restored.uiState.value.completedLearningModulesCount)
+        assertTrue(restored.uiState.value.userActivityLogs.isEmpty())
+    }
 }

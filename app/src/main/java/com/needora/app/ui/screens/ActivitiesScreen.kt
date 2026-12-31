@@ -117,8 +117,37 @@ fun ActivitiesScreen(
     var reviewQuiz by remember { mutableStateOf<DisasterQuiz?>(null) }
     val tabs = listOf("Quizzes", "Drills", "Summary", "Feed")
 
-    val allEntries = remember(uiState.alerts, uiState.requests, uiState.savedShelterIds, uiState.checkedPreparednessIds) {
+    val allEntries = remember(
+        uiState.userActivityLogs,
+        uiState.alerts,
+        uiState.requests,
+        uiState.savedShelterIds,
+        uiState.checkedPreparednessIds
+    ) {
         buildList {
+            uiState.userActivityLogs.forEach { log ->
+                add(
+                    ActivityEntry(
+                        id = log.id,
+                        type = ActivityFilter.ALL,
+                        title = log.title,
+                        subtitle = log.subtitle,
+                        timeLabel = log.timestamp,
+                        badge = log.badge,
+                        accent = when (log.type) {
+                            "QUIZ" -> BluePrimary
+                            "DRILL" -> StatusSafe
+                            "LEARN" -> Color(0xFF0284C7)
+                            else -> StatusSafe
+                        },
+                        icon = when (log.type) {
+                            "QUIZ" -> Icons.Rounded.Quiz
+                            "DRILL" -> Icons.Rounded.EmojiEvents
+                            else -> Icons.Rounded.CheckCircle
+                        }
+                    )
+                )
+            }
             uiState.requests.forEach { req ->
                 add(
                     ActivityEntry(
@@ -676,6 +705,51 @@ private fun PerformanceSummaryTab(
                             fontWeight = FontWeight.Medium
                         )
                     }
+                }
+            }
+        }
+
+        // Learning Progress Card (Guides & Playbooks)
+        item {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text("Learning progress (saved locally)", style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                text = "${uiState.readGuideIds.size}/${uiState.preparednessResources.size} guides read · ${uiState.reviewedCategoryIds.size}/${uiState.disasterCategories.size} playbooks reviewed",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Text(
+                            text = "${uiState.learningProgressPercent}%",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = BluePrimary
+                        )
+                    }
+                    LinearProgressIndicator(
+                        progress = { uiState.learningProgressPercent / 100f },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(999.dp)),
+                        color = BluePrimary,
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
                 }
             }
         }

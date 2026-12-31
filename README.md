@@ -32,6 +32,7 @@ A modern native Android application built with **Kotlin**, **Jetpack Compose**, 
 - **Interactive Emergency Checklist:** Dedicated screen (`ChecklistScreen.kt`) with animated circular completion ring, per-category progress bars (`Water & Food`, `First Aid & Meds`, `IDs & Contacts`, `Tools & Safety`), status/group filters, custom item add/delete, **Check all**, **Reset** dialog, and persistent storage (`ChecklistPreferences.kt`).
 - **Activities, Quizzes, Drills & Performance Summary:** 4-tab hub (`ActivitiesScreen.kt`) with **Quizzes** (`QuizScreen.kt` — 3 multi-question quizzes with instant validation, answer review & correct answers list, score ring & XP), **Drills** (4 scenario-based activities with attempt/status tracking), **Summary** (overall completion ring, XP score, quiz accuracy %, KPI tiles, per-quiz/drill breakdown & answer-key modal), and **Feed** (chronological alerts, requests, saved shelters & kit milestones).
 - **Search & Multi-Filters:** Shared `NeedoraSearchField` and live filtering across **Disaster Categories** (`LearnScreen.kt` by keyword & risk badge), **Relief Requests & Priority Levels** (`ReliefBoardScreen.kt` by keyword/REQ ID/requester, priority level `Critical`/`High`/`Medium`/`Low`, request type, and status, with one-tap `Clear filters`), plus **Alerts** and **Shelters** search/filters.
+- **Offline Local Persistence:** Saves user activities (`userActivityLogs`), checklist completion (`ChecklistPreferences.kt`), quiz results with answer maps, drill attempts, read guides, reviewed disaster playbooks, saved shelters, and dark theme preference locally via `LearningProgressPreferences.kt` (`SharedPreferences` + JSON), with automatic restore on launch and a **Reset saved progress** option in **Profile**.
 - **Profile & Safety ID:** Blood group, emergency contact, readiness stats, and dark navy theme toggle.
 
 ## Project Structure
@@ -45,6 +46,7 @@ app/src/main/java/com/needora/app/
     AuthManager.kt
     AuthValidator.kt
     ChecklistPreferences.kt
+    LearningProgressPreferences.kt
     NeedoraRepository.kt
     OnboardingPreferences.kt
     ReliefRequestValidator.kt

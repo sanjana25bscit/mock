@@ -263,6 +263,15 @@ data class PreparednessActivity(
     val accentColor: Color
 )
 
+data class UserActivityLog(
+    val id: String,
+    val type: String,
+    val title: String,
+    val subtitle: String,
+    val badge: String,
+    val timestamp: String
+)
+
 data class UserProfile(
     val name: String,
     val email: String,
@@ -296,6 +305,9 @@ data class NeedoraUiState(
     val preparednessActivities: List<PreparednessActivity> = emptyList(),
     val drillResults: Map<String, DrillAttemptResult> = emptyMap(),
     val completedActivityIds: Set<String> = emptySet(),
+    val readGuideIds: Set<String> = emptySet(),
+    val reviewedCategoryIds: Set<String> = emptySet(),
+    val userActivityLogs: List<UserActivityLog> = emptyList(),
     val checkedPreparednessIds: Set<String> = emptySet(),
     val savedShelterIds: Set<String> = emptySet(),
     val selectedSeverityFilter: AlertSeverity? = null,
@@ -367,11 +379,22 @@ data class NeedoraUiState(
     val maxAwarenessScoreXp: Int
         get() = (totalQuizQuestionsAvailable * 20) + preparednessActivities.sumOf { it.points }
 
+    val totalLearningModulesCount: Int
+        get() = preparednessResources.size + disasterCategories.size
+
+    val completedLearningModulesCount: Int
+        get() = preparednessResources.count { it.id in readGuideIds } +
+            disasterCategories.count { it.id in reviewedCategoryIds }
+
+    val learningProgressPercent: Int
+        get() = if (totalLearningModulesCount == 0) 0
+        else ((completedLearningModulesCount * 100f) / totalLearningModulesCount).toInt().coerceIn(0, 100)
+
     val overallCompletionPercent: Int
         get() {
-            val totalUnits = quizzes.size + preparednessActivities.size + preparednessItems.size
+            val totalUnits = quizzes.size + preparednessActivities.size + preparednessItems.size + totalLearningModulesCount
             if (totalUnits == 0) return 0
-            val completedUnits = completedQuizzesCount + completedActivityIds.size + completedChecklistCount
+            val completedUnits = completedQuizzesCount + completedActivityIds.size + completedChecklistCount + completedLearningModulesCount
             return ((completedUnits * 100f) / totalUnits).toInt().coerceIn(0, 100)
         }
 

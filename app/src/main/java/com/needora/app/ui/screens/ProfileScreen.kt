@@ -24,8 +24,10 @@ import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Bloodtype
 import androidx.compose.material.icons.rounded.ContactPhone
 import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Phone
+import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -61,12 +63,14 @@ fun ProfileScreen(
     uiState: NeedoraUiState,
     onToggleDarkTheme: () -> Unit,
     onReplayOnboarding: () -> Unit,
+    onResetSavedProgress: () -> Unit = {},
     onLogout: () -> Unit,
     onBackClick: () -> Unit,
     showBackButton: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     var showLogoutDialog by remember { mutableStateOf(false) }
+    var showResetProgressDialog by remember { mutableStateOf(false) }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -236,6 +240,39 @@ fun ProfileScreen(
                         }
                         HorizontalDivider()
                         ProfileInfoRow(
+                            icon = Icons.Rounded.Save,
+                            title = "Offline progress saved locally",
+                            value = "${uiState.completedQuizzesCount} quizzes · ${uiState.completedActivityIds.size} drills · ${uiState.completedLearningModulesCount} guides · ${uiState.completedChecklistCount} kit items"
+                        )
+                        HorizontalDivider()
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { showResetProgressDialog = true }
+                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.DeleteOutline,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                            Column {
+                                Text(
+                                    text = "Reset saved progress",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                                Text(
+                                    text = "Clear stored quiz scores, drills, guides & checklist",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        HorizontalDivider()
+                        ProfileInfoRow(
                             icon = Icons.Rounded.Shield,
                             title = "Verified relief network",
                             value = "Alerts sourced from official local desks"
@@ -330,6 +367,31 @@ fun ProfileScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showLogoutDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    if (showResetProgressDialog) {
+        AlertDialog(
+            onDismissRequest = { showResetProgressDialog = false },
+            title = { Text("Reset all saved progress?") },
+            text = {
+                Text("This clears locally saved quiz results, drill completions, read guides, activity logs, and checklist items.")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showResetProgressDialog = false
+                        onResetSavedProgress()
+                    }
+                ) {
+                    Text("Reset", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetProgressDialog = false }) {
                     Text("Cancel")
                 }
             }

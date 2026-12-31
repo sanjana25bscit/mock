@@ -27,6 +27,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.needora.app.data.AuthManager
 import com.needora.app.data.ChecklistPreferences
+import com.needora.app.data.LearningProgressPreferences
 import com.needora.app.data.OnboardingPreferences
 import com.needora.app.ui.navigation.NeedoraApp
 import com.needora.app.ui.screens.AuthScreen
@@ -47,17 +48,41 @@ class MainActivity : ComponentActivity() {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             val onboardingPrefs = remember { OnboardingPreferences(applicationContext) }
             val checklistPrefs = remember { ChecklistPreferences(applicationContext) }
+            val progressPrefs = remember { LearningProgressPreferences(applicationContext) }
             val authManager = remember { AuthManager(applicationContext) }
+            var storageRestored by remember { mutableStateOf(false) }
 
             LaunchedEffect(Unit) {
                 val savedChecked = checklistPrefs.loadCheckedIds(uiState.checkedPreparednessIds)
                 val savedCustom = checklistPrefs.loadCustomItems()
                 viewModel.restoreChecklistState(savedChecked, savedCustom)
+
+                val savedProgress = progressPrefs.load(uiState.savedShelterIds)
+                viewModel.restoreSavedProgress(savedProgress)
+                storageRestored = true
             }
 
-            LaunchedEffect(uiState.checkedPreparednessIds, uiState.preparednessItems) {
-                checklistPrefs.saveCheckedIds(uiState.checkedPreparednessIds)
-                checklistPrefs.saveCustomItems(uiState.preparednessItems)
+            LaunchedEffect(storageRestored, uiState.checkedPreparednessIds, uiState.preparednessItems) {
+                if (storageRestored) {
+                    checklistPrefs.saveCheckedIds(uiState.checkedPreparednessIds)
+                    checklistPrefs.saveCustomItems(uiState.preparednessItems)
+                }
+            }
+
+            LaunchedEffect(
+                storageRestored,
+                uiState.quizResults,
+                uiState.drillResults,
+                uiState.completedActivityIds,
+                uiState.readGuideIds,
+                uiState.reviewedCategoryIds,
+                uiState.savedShelterIds,
+                uiState.userActivityLogs,
+                uiState.isDarkTheme
+            ) {
+                if (storageRestored) {
+                    progressPrefs.save(viewModel.exportProgressSnapshot())
+                }
             }
 
             var showSplash by rememberSaveable { mutableStateOf(true) }
@@ -117,6 +142,12 @@ class MainActivity : ComponentActivity() {
                             NeedoraApp(
                                 viewModel = viewModel,
                                 onReplayOnboarding = { showOnboarding = true },
+                                onResetSavedProgress = {
+                                    checklistPrefs.saveCheckedIds(emptySet())
+                                    checklistPrefs.saveCustomItems(emptyList())
+                                    progressPrefs.clearAll()
+                                    viewModel.resetAllSavedProgress()
+                                },
                                 onLogout = {
                                     authManager.logout()
                                     activeUser = null

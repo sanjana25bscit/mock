@@ -107,6 +107,7 @@ val needoraBottomNavItems: List<BottomNavItem> = listOf(
 fun NeedoraApp(
     viewModel: NeedoraViewModel,
     onReplayOnboarding: () -> Unit = {},
+    onResetSavedProgress: () -> Unit = {},
     onLogout: () -> Unit = {}
 ) {
     val navController = rememberNavController()
@@ -233,8 +234,10 @@ fun NeedoraApp(
                         navController.navigate(NeedoraRoute.ShelterDetail.createRoute(shelterId))
                     },
                     onCategoryClick = { categoryId ->
+                        viewModel.markCategoryReviewed(categoryId)
                         navController.navigate(NeedoraRoute.DisasterCategoryDetail.createRoute(categoryId))
                     },
+                    onGuideRead = viewModel::markGuideRead,
                     onBookmarkShelterClick = viewModel::toggleSavedShelter,
                     onRequestClick = { requestId ->
                         navController.navigate(NeedoraRoute.ReliefRequestDetail.createRoute(requestId))
@@ -276,7 +279,9 @@ fun NeedoraApp(
                 LearnScreen(
                     uiState = uiState,
                     onTogglePreparedness = viewModel::togglePreparednessItem,
+                    onGuideRead = viewModel::markGuideRead,
                     onCategoryClick = { categoryId ->
+                        viewModel.markCategoryReviewed(categoryId)
                         navController.navigate(NeedoraRoute.DisasterCategoryDetail.createRoute(categoryId))
                     },
                     onOpenFullChecklistClick = {
@@ -317,6 +322,7 @@ fun NeedoraApp(
                     uiState = uiState,
                     onToggleDarkTheme = viewModel::toggleDarkTheme,
                     onReplayOnboarding = onReplayOnboarding,
+                    onResetSavedProgress = onResetSavedProgress,
                     onLogout = onLogout,
                     onBackClick = { navController.popBackStack() },
                     showBackButton = false
