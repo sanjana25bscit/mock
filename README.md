@@ -74,5 +74,16 @@ Open the root folder in **Android Studio**, let Gradle sync, and run on an emula
 From the command line:
 
 ```powershell
-.\gradlew.bat testDebugUnitTest assembleDebug
+.\gradlew.bat clean testDebugUnitTest assembleDebug exportDebugApk
+```
+
+Generated installable APK paths (ignored by Git via `*.apk`):
+- `apk/needora-debug.apk`
+- `app/build/outputs/apk/debug/app-debug.apk`
+
+Install onto a connected Android device with USB debugging enabled:
+
+```powershell
+adb install -r apk\needora-debug.apk
+adb shell am start -n com.needora.app/.MainActivity
 ```
