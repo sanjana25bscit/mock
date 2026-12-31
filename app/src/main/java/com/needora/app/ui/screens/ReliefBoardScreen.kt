@@ -69,6 +69,7 @@ private fun priorityBadgeFor(category: ReliefCategory): Pair<String, Color> = wh
 fun ReliefBoardScreen(
     uiState: NeedoraUiState,
     openRequestDialogInitially: Boolean = false,
+    onOpenRequestForm: (() -> Unit)? = null,
     onSubmitRequest: (ReliefCategory, String, String, String, Int) -> Unit,
     onMarkResolved: (String) -> Unit,
     onDismissBanner: () -> Unit,
@@ -115,7 +116,10 @@ fun ReliefBoardScreen(
                 }
 
                 Button(
-                    onClick = { showNewDialog = true },
+                    onClick = {
+                        if (onOpenRequestForm != null) onOpenRequestForm()
+                        else showNewDialog = true
+                    },
                     shape = RoundedCornerShape(12.dp),
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
                 ) {

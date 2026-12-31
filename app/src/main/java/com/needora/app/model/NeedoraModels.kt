@@ -68,6 +68,12 @@ enum class RequestStatus(val label: String) {
     RESOLVED("Resolved")
 }
 
+enum class RequestUrgency(val label: String) {
+    CRITICAL("Critical"),
+    HIGH("High"),
+    STANDARD("Standard")
+}
+
 data class ReliefRequest(
     val id: String,
     val category: ReliefCategory,
@@ -76,7 +82,10 @@ data class ReliefRequest(
     val notes: String,
     val submittedAgo: String,
     val peopleCount: Int,
-    val status: RequestStatus
+    val status: RequestStatus,
+    val requesterName: String = "Needora Member",
+    val contactPhone: String = "",
+    val urgency: RequestUrgency = RequestUrgency.HIGH
 )
 
 data class EmergencyContact(

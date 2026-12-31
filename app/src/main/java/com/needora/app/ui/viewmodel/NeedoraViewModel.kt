@@ -11,6 +11,7 @@ import com.needora.app.model.PreparednessItem
 import com.needora.app.model.ReliefCategory
 import com.needora.app.model.ReliefRequest
 import com.needora.app.model.RequestStatus
+import com.needora.app.model.RequestUrgency
 import com.needora.app.model.ShelterFilter
 import com.needora.app.model.ShelterLocation
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -139,7 +140,10 @@ class NeedoraViewModel : ViewModel() {
         title: String,
         location: String,
         notes: String,
-        peopleCount: Int = 1
+        peopleCount: Int = 1,
+        requesterName: String = _uiState.value.profile.name,
+        contactPhone: String = _uiState.value.profile.phone,
+        urgency: RequestUrgency = if (category == ReliefCategory.RESCUE) RequestUrgency.CRITICAL else RequestUrgency.HIGH
     ): ReliefRequest {
         val request = ReliefRequest(
             id = "REQ-${nextRequestNumber.getAndIncrement()}",
@@ -149,7 +153,10 @@ class NeedoraViewModel : ViewModel() {
             notes = notes.ifBlank { "Priority assistance requested via Needora." },
             submittedAgo = "Just now",
             peopleCount = peopleCount.coerceAtLeast(1),
-            status = RequestStatus.ACTIVE
+            status = RequestStatus.ACTIVE,
+            requesterName = requesterName.ifBlank { _uiState.value.profile.name },
+            contactPhone = contactPhone.ifBlank { _uiState.value.profile.phone },
+            urgency = urgency
         )
         _uiState.update { state ->
             state.copy(

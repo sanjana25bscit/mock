@@ -26,7 +26,8 @@ A modern native Android application built with **Kotlin**, **Jetpack Compose**, 
 - **Safe Shelters & Shelter Detail:** Live occupancy progress bars, facility filter chips (`Open Now`, `Medical`, `Food & Water`, `Family Safe`), bookmarks, coordinator dial action, and one-tap **Request Shelter Spot**.
 - **5-Tab Bottom Navigation:** Quick switching across **Home**, **Relief Board**, **Learn**, **Activities**, and **Profile** with live badges for active relief requests and critical alerts.
 - **Disaster Categories & Playbooks:** Dedicated **Flood**, **Earthquake**, **Cyclone**, **Fire**, and **Landslide** cards on **Home** and **Learn** opening a full detail screen (`DisasterCategoryDetailScreen.kt`) with warning signs, step-by-step during/after guidance, essential kit chips, one-tap helpline dial, and relief request shortcut.
-- **Relief Board:** Prioritized community request board (`P1 Rescue`, `P2 Medical`, `P3 Supplies`), status filter chips (`All`, `Active`, `Dispatched`, `Resolved`), new request dialog, mark-resolved action, and quick links to **Shelters** and **Hotlines**.
+- **Relief Board:** Prioritized community request board (`P1 Rescue`, `P2 Medical`, `P3 Supplies`), status filter chips (`All`, `Active`, `Dispatched`, `Resolved`), full request form link, mark-resolved action, and quick links to **Shelters** and **Hotlines**.
+- **Relief Request Form:** Dedicated form (`ReliefRequestFormScreen.kt`) for **Medical Help**, **Shelter**, **Food & Water**, **Rescue / SOS**, and **Power Support** with required-field validation (`ReliefRequestValidator.kt`), people-count stepper, urgency selector, and dynamic hints.
 - **Learn & Prepare:** Readiness score card, 6 **Illustrated Prevention & Safety Guides** (`SafetyIllustrations.kt`) with custom Compose vector artwork, plain-English prevention tips, numbered quick action steps, and an inline checklist preview.
 - **Interactive Emergency Checklist:** Dedicated screen (`ChecklistScreen.kt`) with animated circular completion ring, per-category progress bars (`Water & Food`, `First Aid & Meds`, `IDs & Contacts`, `Tools & Safety`), status/group filters, custom item add/delete, **Check all**, **Reset** dialog, and persistent storage (`ChecklistPreferences.kt`).
 - **Activities:** Chronological activity feed combining live disaster alerts, relief request updates, saved shelters, and checklist readiness milestones.
@@ -45,6 +46,7 @@ app/src/main/java/com/needora/app/
     ChecklistPreferences.kt
     NeedoraRepository.kt
     OnboardingPreferences.kt
+    ReliefRequestValidator.kt
   ui/
     theme/ (Color.kt, Type.kt, Theme.kt)
     viewmodel/NeedoraViewModel.kt
@@ -52,10 +54,11 @@ app/src/main/java/com/needora/app/
     components/
       NeedoraComponents.kt
       SafetyIllustrations.kt
-    screens/ (Splash, Onboarding, Auth, Home, ReliefBoard, Learn, Activities, Profile, Checklist, DisasterCategoryDetail, Alerts, AlertDetail, Shelters, ShelterDetail, Help)
+    screens/ (Splash, Onboarding, Auth, Home, ReliefBoard, ReliefRequestForm, Learn, Activities, Profile, Checklist, DisasterCategoryDetail, Alerts, AlertDetail, Shelters, ShelterDetail, Help)
 app/src/test/java/com/needora/app/
   AuthValidatorTest.kt
   NeedoraViewModelTest.kt
+  ReliefRequestValidatorTest.kt
 app/src/androidTest/java/com/needora/app/ExampleInstrumentedTest.kt
 ```
 
