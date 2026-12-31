@@ -272,6 +272,22 @@ data class UserActivityLog(
     val timestamp: String
 )
 
+enum class NotificationType(val label: String) {
+    AWARENESS("Awareness"),
+    REQUEST_UPDATE("Request Update"),
+    REMINDER("Reminder")
+}
+
+data class AppNotification(
+    val id: String,
+    val type: NotificationType,
+    val title: String,
+    val message: String,
+    val timeLabel: String,
+    val isRead: Boolean = false,
+    val targetKey: String? = null
+)
+
 data class UserProfile(
     val name: String,
     val email: String,
@@ -308,6 +324,8 @@ data class NeedoraUiState(
     val readGuideIds: Set<String> = emptySet(),
     val reviewedCategoryIds: Set<String> = emptySet(),
     val userActivityLogs: List<UserActivityLog> = emptyList(),
+    val notifications: List<AppNotification> = emptyList(),
+    val activeBannerNotification: AppNotification? = null,
     val checkedPreparednessIds: Set<String> = emptySet(),
     val savedShelterIds: Set<String> = emptySet(),
     val selectedSeverityFilter: AlertSeverity? = null,
@@ -335,6 +353,9 @@ data class NeedoraUiState(
 
     val openSheltersCount: Int
         get() = shelters.count { it.status != ShelterStatus.FULL }
+
+    val unreadNotificationsCount: Int
+        get() = notifications.count { !it.isRead }
 
     val completedChecklistCount: Int
         get() = preparednessItems.count { it.id in checkedPreparednessIds }

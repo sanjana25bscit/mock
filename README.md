@@ -33,6 +33,7 @@ A modern native Android application built with **Kotlin**, **Jetpack Compose**, 
 - **Activities, Quizzes, Drills & Performance Summary:** 4-tab hub (`ActivitiesScreen.kt`) with **Quizzes** (`QuizScreen.kt` — 3 multi-question quizzes with instant validation, answer review & correct answers list, score ring & XP), **Drills** (4 scenario-based activities with attempt/status tracking), **Summary** (overall completion ring, XP score, quiz accuracy %, KPI tiles, per-quiz/drill breakdown & answer-key modal), and **Feed** (chronological alerts, requests, saved shelters & kit milestones).
 - **Search & Multi-Filters:** Shared `NeedoraSearchField` and live filtering across **Disaster Categories** (`LearnScreen.kt` by keyword & risk badge), **Relief Requests & Priority Levels** (`ReliefBoardScreen.kt` by keyword/REQ ID/requester, priority level `Critical`/`High`/`Medium`/`Low`, request type, and status, with one-tap `Clear filters`), plus **Alerts** and **Shelters** search/filters.
 - **Offline Local Persistence:** Saves user activities (`userActivityLogs`), checklist completion (`ChecklistPreferences.kt`), quiz results with answer maps, drill attempts, read guides, reviewed disaster playbooks, saved shelters, and dark theme preference locally via `LearningProgressPreferences.kt` (`SharedPreferences` + JSON), with automatic restore on launch and a **Reset saved progress** option in **Profile**.
+- **In-App Notifications:** Notification center (`NotificationsScreen.kt`) with Home bell unread badge, filters (`All`, `Unread`, `Awareness`, `Requests`, `Reminders`), live auto-dismissing slide-down banner (`InAppNotificationBanner`), automatic alerts on relief request submissions & status updates, **Read all**, dismiss/delete, deep-links to alerts/requests/quizzes/checklist, and a **Send Preparedness Check Reminder** trigger.
 - **Profile & Progress Page:** Blue-and-white hero card with initials avatar, completion ring & XP badge, **Saved Progress** breakdown bars (quizzes, drills, guides/playbooks & go-bag checklist with `Saved locally` badge), **Completed Activities** list with scores & status badges, editable **User Details & Safety ID** dialog (name, phone, home location, blood group & emergency contact), dark navy theme toggle, onboarding replay, reset progress dialog, and logout confirmation.
 
 ## Project Structure
@@ -57,7 +58,7 @@ app/src/main/java/com/needora/app/
     components/
       NeedoraComponents.kt
       SafetyIllustrations.kt
-    screens/ (Splash, Onboarding, Auth, Home, ReliefBoard, ReliefRequestForm, ReliefRequestDetail, Learn, Activities, Quiz, Profile, Checklist, DisasterCategoryDetail, Alerts, AlertDetail, Shelters, ShelterDetail, Help)
+    screens/ (Splash, Onboarding, Auth, Home, ReliefBoard, ReliefRequestForm, ReliefRequestDetail, Learn, Activities, Quiz, Notifications, Profile, Checklist, DisasterCategoryDetail, Alerts, AlertDetail, Shelters, ShelterDetail, Help)
 app/src/test/java/com/needora/app/
   AuthValidatorTest.kt
   NeedoraViewModelTest.kt

@@ -352,4 +352,29 @@ class NeedoraViewModelTest {
         assertEquals("Rohan Verma", p.emergencyContactName)
         assertEquals("+91 91234 56789", p.emergencyContactPhone)
     }
+
+    @Test
+    fun notifications_triggerOnRequestUpdatesAndSupportReadAllAndDelete() {
+        val vm = NeedoraViewModel()
+        val initialUnread = vm.uiState.value.unreadNotificationsCount
+        assertTrue(initialUnread >= 1)
+
+        val reminder = vm.sendPreparednessReminder()
+        assertEquals(reminder.id, vm.uiState.value.activeBannerNotification?.id)
+        assertEquals(initialUnread + 1, vm.uiState.value.unreadNotificationsCount)
+
+        val createdReq = vm.submitReliefRequest(
+            category = ReliefCategory.MEDICAL,
+            title = "Oxygen cylinder request",
+            location = "Indiranagar",
+            notes = "Urgent backup"
+        )
+        assertTrue(vm.uiState.value.notifications.any { it.targetKey == "request:${createdReq.id}" })
+
+        vm.markAllNotificationsRead()
+        assertEquals(0, vm.uiState.value.unreadNotificationsCount)
+
+        vm.deleteNotification(reminder.id)
+        assertTrue(vm.uiState.value.notifications.none { it.id == reminder.id })
+    }
 }

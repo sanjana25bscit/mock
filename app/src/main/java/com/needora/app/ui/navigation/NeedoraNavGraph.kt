@@ -2,7 +2,18 @@ package com.needora.app.ui.navigation
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import kotlinx.coroutines.delay
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.History
@@ -47,6 +58,8 @@ import com.needora.app.ui.screens.DisasterCategoryDetailScreen
 import com.needora.app.ui.screens.HelpScreen
 import com.needora.app.ui.screens.HomeScreen
 import com.needora.app.ui.screens.LearnScreen
+import com.needora.app.ui.screens.InAppNotificationBanner
+import com.needora.app.ui.screens.NotificationsScreen
 import com.needora.app.ui.screens.ProfileScreen
 import com.needora.app.ui.screens.QuizScreen
 import com.needora.app.ui.screens.ReliefBoardScreen
@@ -66,6 +79,7 @@ sealed class NeedoraRoute(val route: String) {
     data object Shelters : NeedoraRoute("shelters")
     data object Help : NeedoraRoute("help")
     data object Checklist : NeedoraRoute("checklist")
+    data object Notifications : NeedoraRoute("notifications")
     data object ReliefRequestForm : NeedoraRoute("relief_form?category={category}&requestId={requestId}") {
         fun createRoute(category: ReliefCategory = ReliefCategory.MEDICAL) =
             "relief_form?category=${category.name}&requestId="
@@ -138,7 +152,31 @@ fun NeedoraApp(
         runCatching { context.startActivity(intent) }
     }
 
-    Scaffold(
+    val openNotificationTarget: (String?) -> Unit = { targetKey ->
+        when {
+            targetKey == null -> Unit
+            targetKey.startsWith("alert:") ->
+                navController.navigate(NeedoraRoute.AlertDetail.createRoute(targetKey.removePrefix("alert:")))
+            targetKey.startsWith("request:") ->
+                navController.navigate(NeedoraRoute.ReliefRequestDetail.createRoute(targetKey.removePrefix("request:")))
+            targetKey.startsWith("quiz:") ->
+                navController.navigate(NeedoraRoute.Quiz.createRoute(targetKey.removePrefix("quiz:")))
+            targetKey == "checklist" ->
+                navController.navigate(NeedoraRoute.Checklist.route)
+            targetKey == "shelters" ->
+                navController.navigate(NeedoraRoute.Shelters.route)
+        }
+    }
+
+    LaunchedEffect(uiState.activeBannerNotification?.id) {
+        if (uiState.activeBannerNotification != null) {
+            delay(4200)
+            viewModel.dismissBannerNotification()
+        }
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
         bottomBar = {
             if (showBottomBar) {
                 NavigationBar(
@@ -241,6 +279,9 @@ fun NeedoraApp(
                     onBookmarkShelterClick = viewModel::toggleSavedShelter,
                     onRequestClick = { requestId ->
                         navController.navigate(NeedoraRoute.ReliefRequestDetail.createRoute(requestId))
+                    },
+                    onNotificationsClick = {
+                        navController.navigate(NeedoraRoute.Notifications.route)
                     },
                     onProfileClick = { navigateTab(NeedoraRoute.Profile) },
                     onSosClick = {
@@ -379,6 +420,20 @@ fun NeedoraApp(
                     onRemoveCustomItem = viewModel::removeCustomChecklistItem,
                     onMarkAll = viewModel::markAllChecklistItems,
                     onReset = viewModel::resetChecklist
+                )
+            }
+
+            composable(NeedoraRoute.Notifications.route) {
+                NotificationsScreen(
+                    uiState = uiState,
+                    onBackClick = { navController.popBackStack() },
+                    onNotificationClick = { notification ->
+                        viewModel.markNotificationRead(notification.id)
+                        openNotificationTarget(notification.targetKey)
+                    },
+                    onMarkAllRead = viewModel::markAllNotificationsRead,
+                    onDeleteNotification = viewModel::deleteNotification,
+                    onSendReminderClick = { viewModel.sendPreparednessReminder() }
                 )
             }
 
@@ -547,6 +602,29 @@ fun NeedoraApp(
                         }
                     )
                 }
+            }
+        }
+    }
+
+        val banner = uiState.activeBannerNotification
+        AnimatedVisibility(
+            visible = banner != null,
+            enter = slideInVertically(initialOffsetY = { -it }) + fadeIn(),
+            exit = slideOutVertically(targetOffsetY = { -it }) + fadeOut(),
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .statusBarsPadding()
+        ) {
+            if (banner != null) {
+                InAppNotificationBanner(
+                    notification = banner,
+                    onTap = {
+                        viewModel.markNotificationRead(banner.id)
+                        viewModel.dismissBannerNotification()
+                        openNotificationTarget(banner.targetKey)
+                    },
+                    onDismiss = viewModel::dismissBannerNotification
+                )
             }
         }
     }

@@ -17,11 +17,13 @@ import androidx.compose.material.icons.rounded.Terrain
 import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.ui.graphics.Color
 import com.needora.app.model.AlertSeverity
+import com.needora.app.model.AppNotification
 import com.needora.app.model.ChecklistGroup
 import com.needora.app.model.DisasterAlert
 import com.needora.app.model.DisasterCategoryInfo
 import com.needora.app.model.DisasterQuiz
 import com.needora.app.model.EmergencyContact
+import com.needora.app.model.NotificationType
 import com.needora.app.model.PreparednessActivity
 import com.needora.app.model.PreparednessItem
 import com.needora.app.model.PreparednessResource
@@ -790,6 +792,63 @@ object NeedoraRepository {
             feedbackIncorrect = "To control steady bleeding safely, apply firm direct pressure with a clean cloth and summon medical help.",
             points = 35,
             accentColor = Color(0xFF16A34A)
+        )
+    )
+
+    val initialNotifications: List<AppNotification> = listOf(
+        AppNotification(
+            id = "ntf_flood_warn",
+            type = NotificationType.AWARENESS,
+            title = "Flash Flood Advisory Active",
+            message = "East Valley & Riverbank Ward remain on high alert. Avoid low-lying roads and keep phones charged.",
+            timeLabel = "12 min ago",
+            isRead = false,
+            targetKey = "alert:al_flood_01"
+        ),
+        AppNotification(
+            id = "ntf_req_dispatch",
+            type = NotificationType.REQUEST_UPDATE,
+            title = "Relief Van Dispatched (REQ-2041)",
+            message = "Volunteer van #14 is en route to Indiranagar Block B with your drinking water & dry ration kit.",
+            timeLabel = "8 min ago",
+            isRead = false,
+            targetKey = "request:REQ-2041"
+        ),
+        AppNotification(
+            id = "ntf_rem_gobag",
+            type = NotificationType.REMINDER,
+            title = "Go-Bag Readiness Reminder",
+            message = "Verify your emergency water, medicines, and waterproof document pouch before tonight's storm.",
+            timeLabel = "32 min ago",
+            isRead = false,
+            targetKey = "checklist"
+        ),
+        AppNotification(
+            id = "ntf_req_review",
+            type = NotificationType.REQUEST_UPDATE,
+            title = "REQ-2045 Under Critical Review",
+            message = "Flood Rescue Desk has picked up the stranded residents request in East Valley.",
+            timeLabel = "25 min ago",
+            isRead = true,
+            targetKey = "request:REQ-2045"
+        ),
+        AppNotification(
+            id = "ntf_rem_quiz",
+            type = NotificationType.REMINDER,
+            title = "Practice Earthquake Safety Quiz",
+            message = "Refresh your Drop, Cover & Hold On steps in 3 minutes and earn up to +80 XP.",
+            timeLabel = "2 hrs ago",
+            isRead = true,
+            targetKey = "quiz:quiz_quake_landslide"
+        ),
+        AppNotification(
+            id = "ntf_storm_tip",
+            type = NotificationType.AWARENESS,
+            title = "Thunderstorm Preparedness Tip",
+            message = "Unplug sensitive electronics during peak lightning and keep an LED torch handy.",
+            timeLabel = "3 hrs ago",
+            isRead = true,
+            targetKey = "alert:al_storm_02"
         )
     )
 }

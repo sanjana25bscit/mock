@@ -4,12 +4,14 @@ import androidx.lifecycle.ViewModel
 import com.needora.app.data.NeedoraRepository
 import com.needora.app.data.SavedProgressSnapshot
 import com.needora.app.model.AlertSeverity
+import com.needora.app.model.AppNotification
 import com.needora.app.model.ChecklistGroup
 import com.needora.app.model.DisasterAlert
 import com.needora.app.model.DisasterCategoryInfo
 import com.needora.app.model.DisasterQuiz
 import com.needora.app.model.DrillAttemptResult
 import com.needora.app.model.NeedoraUiState
+import com.needora.app.model.NotificationType
 import com.needora.app.model.PreparednessItem
 import com.needora.app.model.PriorityLevel
 import com.needora.app.model.QuizAttemptResult
@@ -33,6 +35,7 @@ class NeedoraViewModel : ViewModel() {
     private val nextRequestNumber = AtomicInteger(2042)
     private val nextChecklistNumber = AtomicInteger(100)
     private val nextLogNumber = AtomicInteger(1)
+    private val nextNotificationNumber = AtomicInteger(10)
 
     private val _uiState = MutableStateFlow(
         NeedoraUiState(
@@ -46,6 +49,7 @@ class NeedoraViewModel : ViewModel() {
             disasterCategories = NeedoraRepository.disasterCategories,
             quizzes = NeedoraRepository.quizzes,
             preparednessActivities = NeedoraRepository.preparednessActivities,
+            notifications = NeedoraRepository.initialNotifications,
             checkedPreparednessIds = setOf("pp_water", "pp_kit", "pp_power"),
             savedShelterIds = setOf("sh_civic_01")
         )
@@ -403,9 +407,20 @@ class NeedoraViewModel : ViewModel() {
             )
         )
         _uiState.update { state ->
+            val notification = AppNotification(
+                id = "ntf_${nextNotificationNumber.getAndIncrement()}",
+                type = NotificationType.REQUEST_UPDATE,
+                title = "Request Submitted (${request.id})",
+                message = "${request.title} logged as ${request.priorityLevel.label} priority.",
+                timeLabel = "Just now",
+                isRead = false,
+                targetKey = "request:${request.id}"
+            )
             state.copy(
                 requests = listOf(request) + state.requests,
-                lastRequestId = request.id
+                lastRequestId = request.id,
+                notifications = listOf(notification) + state.notifications,
+                activeBannerNotification = notification
             )
         }
         return request
@@ -494,22 +509,103 @@ class NeedoraViewModel : ViewModel() {
 
     fun updateRequestStatus(requestId: String, status: RequestStatus, note: String? = null) {
         _uiState.update { state ->
+            var notif: AppNotification? = null
+            val updatedRequests = state.requests.map { request ->
+                if (request.id == requestId) {
+                    val eventNote = note ?: "Status changed to ${status.label}"
+                    val event = StatusUpdateEvent(status = status, note = eventNote, timestamp = "Just now")
+                    notif = AppNotification(
+                        id = "ntf_${nextNotificationNumber.getAndIncrement()}",
+                        type = NotificationType.REQUEST_UPDATE,
+                        title = "${request.id} · ${status.label}",
+                        message = "${request.title}: $eventNote",
+                        timeLabel = "Just now",
+                        isRead = false,
+                        targetKey = "request:${request.id}"
+                    )
+                    request.copy(
+                        status = status,
+                        lastUpdatedLabel = "Just now",
+                        statusHistory = listOf(event) + request.statusHistory
+                    )
+                } else {
+                    request
+                }
+            }
+            val n = notif
             state.copy(
-                requests = state.requests.map { request ->
-                    if (request.id == requestId) {
-                        val eventNote = note ?: "Status changed to ${status.label}"
-                        val event = StatusUpdateEvent(status = status, note = eventNote, timestamp = "Just now")
-                        request.copy(
-                            status = status,
-                            lastUpdatedLabel = "Just now",
-                            statusHistory = listOf(event) + request.statusHistory
-                        )
-                    } else {
-                        request
-                    }
+                requests = updatedRequests,
+                notifications = if (n != null) listOf(n) + state.notifications else state.notifications,
+                activeBannerNotification = n ?: state.activeBannerNotification
+            )
+        }
+    }
+
+    fun pushNotification(
+        type: NotificationType,
+        title: String,
+        message: String,
+        targetKey: String? = null,
+        showBanner: Boolean = true
+    ): AppNotification {
+        val notification = AppNotification(
+            id = "ntf_${nextNotificationNumber.getAndIncrement()}",
+            type = type,
+            title = title,
+            message = message,
+            timeLabel = "Just now",
+            isRead = false,
+            targetKey = targetKey
+        )
+        _uiState.update { state ->
+            state.copy(
+                notifications = listOf(notification) + state.notifications,
+                activeBannerNotification = if (showBanner) notification else state.activeBannerNotification
+            )
+        }
+        return notification
+    }
+
+    fun markNotificationRead(notificationId: String) {
+        _uiState.update { state ->
+            state.copy(
+                notifications = state.notifications.map { n ->
+                    if (n.id == notificationId) n.copy(isRead = true) else n
                 }
             )
         }
+    }
+
+    fun markAllNotificationsRead() {
+        _uiState.update { state ->
+            state.copy(
+                notifications = state.notifications.map { it.copy(isRead = true) }
+            )
+        }
+    }
+
+    fun deleteNotification(notificationId: String) {
+        _uiState.update { state ->
+            state.copy(
+                notifications = state.notifications.filterNot { it.id == notificationId },
+                activeBannerNotification = if (state.activeBannerNotification?.id == notificationId) null
+                else state.activeBannerNotification
+            )
+        }
+    }
+
+    fun dismissBannerNotification() {
+        _uiState.update { it.copy(activeBannerNotification = null) }
+    }
+
+    fun sendPreparednessReminder(): AppNotification {
+        return pushNotification(
+            type = NotificationType.REMINDER,
+            title = "Preparedness Check Reminder",
+            message = "Your emergency go-bag is ${(_uiState.value.preparednessProgress * 100).toInt()}% packed. Take 2 minutes to verify water & contacts.",
+            targetKey = "checklist",
+            showBanner = true
+        )
     }
 
     fun markRequestResolved(requestId: String) {
