@@ -1,6 +1,7 @@
 package com.needora.app.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
+import com.needora.app.data.LocalDataSnapshot
 import com.needora.app.data.NeedoraRepository
 import com.needora.app.data.SavedProgressSnapshot
 import com.needora.app.model.AlertSeverity
@@ -207,6 +208,24 @@ class NeedoraViewModel : ViewModel() {
             userActivityLogs = state.userActivityLogs,
             isDarkTheme = state.isDarkTheme
         )
+    }
+
+    fun restoreLocalData(snapshot: LocalDataSnapshot) {
+        _uiState.update { state ->
+            state.copy(
+                profile = snapshot.profile ?: state.profile,
+                requests = snapshot.requests ?: state.requests,
+                notifications = snapshot.notifications ?: state.notifications
+            )
+        }
+        snapshot.requests?.let { restored ->
+            val maxNum = restored
+                .mapNotNull { it.id.removePrefix("REQ-").toIntOrNull() }
+                .maxOrNull() ?: 2045
+            if (maxNum >= nextRequestNumber.get()) {
+                nextRequestNumber.set(maxNum + 1)
+            }
+        }
     }
 
     fun resetAllSavedProgress() {
@@ -622,13 +641,18 @@ class NeedoraViewModel : ViewModel() {
 
     fun applyAuthenticatedUser(name: String, email: String, phone: String, memberSince: String) {
         _uiState.update { state ->
+            val isSameUser = state.profile.email.equals(email, ignoreCase = true)
             state.copy(
-                profile = state.profile.copy(
-                    name = name,
-                    email = email,
-                    phone = phone,
-                    memberSince = memberSince
-                )
+                profile = if (isSameUser) {
+                    state.profile.copy(memberSince = memberSince)
+                } else {
+                    state.profile.copy(
+                        name = name,
+                        email = email,
+                        phone = phone,
+                        memberSince = memberSince
+                    )
+                }
             )
         }
     }

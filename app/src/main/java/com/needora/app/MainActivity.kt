@@ -28,6 +28,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.needora.app.data.AuthManager
 import com.needora.app.data.ChecklistPreferences
 import com.needora.app.data.LearningProgressPreferences
+import com.needora.app.data.LocalDataStore
 import com.needora.app.data.OnboardingPreferences
 import com.needora.app.ui.navigation.NeedoraApp
 import com.needora.app.ui.screens.AuthScreen
@@ -49,6 +50,7 @@ class MainActivity : ComponentActivity() {
             val onboardingPrefs = remember { OnboardingPreferences(applicationContext) }
             val checklistPrefs = remember { ChecklistPreferences(applicationContext) }
             val progressPrefs = remember { LearningProgressPreferences(applicationContext) }
+            val localDataStore = remember { LocalDataStore(applicationContext) }
             val authManager = remember { AuthManager(applicationContext) }
             var storageRestored by remember { mutableStateOf(false) }
 
@@ -59,6 +61,9 @@ class MainActivity : ComponentActivity() {
 
                 val savedProgress = progressPrefs.load(uiState.savedShelterIds)
                 viewModel.restoreSavedProgress(savedProgress)
+
+                val savedLocalData = localDataStore.load()
+                viewModel.restoreLocalData(savedLocalData)
                 storageRestored = true
             }
 
@@ -66,6 +71,19 @@ class MainActivity : ComponentActivity() {
                 if (storageRestored) {
                     checklistPrefs.saveCheckedIds(uiState.checkedPreparednessIds)
                     checklistPrefs.saveCustomItems(uiState.preparednessItems)
+                }
+            }
+
+            LaunchedEffect(
+                storageRestored,
+                uiState.profile,
+                uiState.requests,
+                uiState.notifications
+            ) {
+                if (storageRestored) {
+                    localDataStore.saveProfile(uiState.profile)
+                    localDataStore.saveRequests(uiState.requests)
+                    localDataStore.saveNotifications(uiState.notifications)
                 }
             }
 
@@ -146,6 +164,7 @@ class MainActivity : ComponentActivity() {
                                     checklistPrefs.saveCheckedIds(emptySet())
                                     checklistPrefs.saveCustomItems(emptyList())
                                     progressPrefs.clearAll()
+                                    localDataStore.clearAll()
                                     viewModel.resetAllSavedProgress()
                                 },
                                 onLogout = {

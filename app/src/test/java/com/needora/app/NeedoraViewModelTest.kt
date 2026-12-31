@@ -1,12 +1,16 @@
 package com.needora.app
 
+import com.needora.app.data.LocalDataSnapshot
 import com.needora.app.model.AlertSeverity
+import com.needora.app.model.AppNotification
 import com.needora.app.model.ChecklistGroup
+import com.needora.app.model.NotificationType
 import com.needora.app.model.PriorityLevel
 import com.needora.app.model.ReliefCategory
 import com.needora.app.model.RequestImportance
 import com.needora.app.model.RequestStatus
 import com.needora.app.model.RequestUrgency
+import com.needora.app.model.UserProfile
 import com.needora.app.model.ShelterFilter
 import com.needora.app.model.ShelterStatus
 import com.needora.app.ui.navigation.needoraBottomNavItems
@@ -376,5 +380,56 @@ class NeedoraViewModelTest {
 
         vm.deleteNotification(reminder.id)
         assertTrue(vm.uiState.value.notifications.none { it.id == reminder.id })
+    }
+
+    @Test
+    fun restoreLocalData_restoresUserProfileRequestsNotificationsAndPreventsIdCollision() {
+        val vm = NeedoraViewModel()
+        val savedProfile = UserProfile(
+            name = "Divya Rao",
+            email = "divya@needora.app",
+            phone = "+91 90000 11111",
+            primaryAddress = "Jayanagar, Bengaluru",
+            bloodGroup = "AB+",
+            emergencyContactName = "Kiran Rao",
+            emergencyContactPhone = "+91 90000 22222",
+            memberSince = "Member since 2026"
+        )
+        val savedRequest = vm.submitReliefRequest(
+            category = ReliefCategory.SHELTER,
+            title = "Dry shelter needed",
+            location = "Jayanagar 4th Block",
+            notes = "Family of 3",
+            peopleCount = 3
+        ).copy(id = "REQ-3010")
+        val savedNotification = AppNotification(
+            id = "ntf_saved_1",
+            type = NotificationType.REQUEST_UPDATE,
+            title = "Saved alert",
+            message = "Persisted message",
+            timeLabel = "Yesterday",
+            isRead = true
+        )
+
+        val restoredVm = NeedoraViewModel()
+        restoredVm.restoreLocalData(
+            LocalDataSnapshot(
+                profile = savedProfile,
+                requests = listOf(savedRequest),
+                notifications = listOf(savedNotification)
+            )
+        )
+        assertEquals("Divya Rao", restoredVm.uiState.value.profile.name)
+        assertEquals("REQ-3010", restoredVm.uiState.value.requests.single().id)
+        assertEquals("ntf_saved_1", restoredVm.uiState.value.notifications.single().id)
+
+        // New request should advance past REQ-3010 without colliding
+        val nextReq = restoredVm.submitReliefRequest(
+            category = ReliefCategory.FOOD_WATER,
+            title = "Water kit",
+            location = "Jayanagar",
+            notes = "10L needed"
+        )
+        assertEquals("REQ-3011", nextReq.id)
     }
 }
