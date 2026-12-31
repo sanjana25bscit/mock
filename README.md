@@ -20,6 +20,7 @@ A modern native Android application built with **Kotlin**, **Jetpack Compose**, 
 
 - **Splash Screen:** Blue-and-white themed cold-start (`values-v31/themes.xml`) and animated Compose splash screen with shield-heart emblem, tagline, breathing halo, and smooth launch transition.
 - **Onboarding Flow:** 3-slide swipeable guide covering **Disaster Prevention**, **Disaster Preparedness**, and **Relief Request Prioritization (P1/P2/P3)** with `SharedPreferences` persistence (`OnboardingPreferences.kt`), animated page indicators, `Skip` / `Back` / `Get Started` controls, and replay access from **Profile**.
+- **Authentication (Login, Registration & Logout):** Salted SHA-256 local credential storage (`AuthManager.kt`) with per-field validation (`AuthValidator.kt`), password visibility toggles, demo account autofill (`sanjana@needora.app` / `Needora@123`), **Log Out** confirmation dialog inside **Profile**, and signed-out feedback banner on the login screen.
 - **Home Dashboard:** Live disaster monitor hero card with quick **Request SOS** and **View Alerts** actions, summary metrics (`Active Alerts`, `Open Shelters`, `Help Requests`), 8 quick-action tiles, emergency kit readiness bar, latest critical alert, and nearby shelters.
 - **Live Alerts & Alert Detail:** Search and filter advisories by severity (`Critical`, `Warning`, `Advisory`, `All Clear`), color-coded edge cards, recommended safety actions, official source badge, and quick jump to open shelters.
 - **Safe Shelters & Shelter Detail:** Live occupancy progress bars, facility filter chips (`Open Now`, `Medical`, `Food & Water`, `Family Safe`), bookmarks, coordinator dial action, and one-tap **Request Shelter Spot**.
@@ -34,6 +35,8 @@ app/src/main/java/com/needora/app/
   MainActivity.kt
   model/NeedoraModels.kt
   data/
+    AuthManager.kt
+    AuthValidator.kt
     NeedoraRepository.kt
     OnboardingPreferences.kt
   ui/
@@ -41,8 +44,10 @@ app/src/main/java/com/needora/app/
     viewmodel/NeedoraViewModel.kt
     navigation/NeedoraNavGraph.kt
     components/NeedoraComponents.kt
-    screens/ (Splash, Onboarding, Home, Alerts, AlertDetail, Shelters, ShelterDetail, Help, Profile)
-app/src/test/java/com/needora/app/NeedoraViewModelTest.kt
+    screens/ (Splash, Onboarding, Auth, Home, Alerts, AlertDetail, Shelters, ShelterDetail, Help, Profile)
+app/src/test/java/com/needora/app/
+  AuthValidatorTest.kt
+  NeedoraViewModelTest.kt
 app/src/androidTest/java/com/needora/app/ExampleInstrumentedTest.kt
 ```
 

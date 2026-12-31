@@ -25,8 +25,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.needora.app.data.AuthManager
 import com.needora.app.data.OnboardingPreferences
 import com.needora.app.ui.navigation.NeedoraApp
+import com.needora.app.ui.screens.AuthScreen
 import com.needora.app.ui.screens.NeedoraSplashScreen
 import com.needora.app.ui.screens.OnboardingScreen
 import com.needora.app.ui.theme.NeedoraTheme
@@ -43,10 +45,24 @@ class MainActivity : ComponentActivity() {
             val viewModel: NeedoraViewModel = viewModel()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             val onboardingPrefs = remember { OnboardingPreferences(applicationContext) }
+            val authManager = remember { AuthManager(applicationContext) }
 
             var showSplash by rememberSaveable { mutableStateOf(true) }
             var showOnboarding by rememberSaveable {
                 mutableStateOf(!onboardingPrefs.isOnboardingCompleted())
+            }
+            var activeUser by remember { mutableStateOf(authManager.getCurrentUser()) }
+            var signedOutNotice by rememberSaveable { mutableStateOf(false) }
+
+            LaunchedEffect(activeUser) {
+                activeUser?.let { user ->
+                    viewModel.applyAuthenticatedUser(
+                        name = user.fullName,
+                        email = user.email,
+                        phone = user.phone,
+                        memberSince = user.memberSince
+                    )
+                }
             }
 
             val useDarkBars = showSplash || uiState.isDarkTheme
@@ -75,18 +91,41 @@ class MainActivity : ComponentActivity() {
 
             NeedoraTheme(darkTheme = uiState.isDarkTheme) {
                 Box(modifier = Modifier.fillMaxSize()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .graphicsLayer {
-                                scaleX = contentScale
-                                scaleY = contentScale
-                                alpha = contentAlpha
-                            }
+                    if (activeUser != null) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .graphicsLayer {
+                                    scaleX = contentScale
+                                    scaleY = contentScale
+                                    alpha = contentAlpha
+                                }
+                        ) {
+                            NeedoraApp(
+                                viewModel = viewModel,
+                                onReplayOnboarding = { showOnboarding = true },
+                                onLogout = {
+                                    authManager.logout()
+                                    activeUser = null
+                                    signedOutNotice = true
+                                }
+                            )
+                        }
+                    }
+
+                    AnimatedVisibility(
+                        visible = !showSplash && !showOnboarding && activeUser == null,
+                        enter = fadeIn(animationSpec = tween(320, easing = FastOutSlowInEasing)),
+                        exit = fadeOut(animationSpec = tween(320, easing = FastOutSlowInEasing))
                     ) {
-                        NeedoraApp(
-                            viewModel = viewModel,
-                            onReplayOnboarding = { showOnboarding = true }
+                        AuthScreen(
+                            authManager = authManager,
+                            signedOutNotice = signedOutNotice,
+                            onDismissSignedOutNotice = { signedOutNotice = false },
+                            onAuthenticated = { user ->
+                                signedOutNotice = false
+                                activeUser = user
+                            }
                         )
                     }
 

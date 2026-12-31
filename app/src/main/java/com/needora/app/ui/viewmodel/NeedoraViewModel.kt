@@ -122,4 +122,17 @@ class NeedoraViewModel : ViewModel() {
     fun toggleDarkTheme() {
         _uiState.update { it.copy(isDarkTheme = !it.isDarkTheme) }
     }
+
+    fun applyAuthenticatedUser(name: String, email: String, phone: String, memberSince: String) {
+        _uiState.update { state ->
+            state.copy(
+                profile = state.profile.copy(
+                    name = name,
+                    email = email,
+                    phone = phone,
+                    memberSince = memberSince
+                )
+            )
+        }
+    }
 }

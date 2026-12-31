@@ -76,7 +76,8 @@ private val bottomNavItems = listOf(
 @Composable
 fun NeedoraApp(
     viewModel: NeedoraViewModel,
-    onReplayOnboarding: () -> Unit = {}
+    onReplayOnboarding: () -> Unit = {},
+    onLogout: () -> Unit = {}
 ) {
     val navController = rememberNavController()
     val context = LocalContext.current
@@ -257,6 +258,7 @@ fun NeedoraApp(
                     uiState = uiState,
                     onToggleDarkTheme = viewModel::toggleDarkTheme,
                     onReplayOnboarding = onReplayOnboarding,
+                    onLogout = onLogout,
                     onBackClick = { navController.popBackStack() }
                 )
             }
