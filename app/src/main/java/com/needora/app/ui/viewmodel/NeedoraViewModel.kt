@@ -7,6 +7,7 @@ import com.needora.app.model.ChecklistGroup
 import com.needora.app.model.DisasterAlert
 import com.needora.app.model.DisasterCategoryInfo
 import com.needora.app.model.DisasterQuiz
+import com.needora.app.model.DrillAttemptResult
 import com.needora.app.model.NeedoraUiState
 import com.needora.app.model.PreparednessItem
 import com.needora.app.model.PriorityLevel
@@ -63,16 +64,24 @@ class NeedoraViewModel : ViewModel() {
     fun getQuizById(quizId: String): DisasterQuiz? =
         _uiState.value.quizzes.find { it.id == quizId }
 
-    fun recordQuizResult(quizId: String, correctCount: Int, totalCount: Int) {
+    fun recordQuizResult(
+        quizId: String,
+        correctCount: Int,
+        totalCount: Int,
+        selectedAnswers: Map<String, Int> = emptyMap()
+    ) {
         _uiState.update { state ->
             val existing = state.quizResults[quizId]
+            val nextAttemptCount = (existing?.attemptCount ?: 0) + 1
             val newResult = QuizAttemptResult(
                 quizId = quizId,
                 correctCount = correctCount.coerceIn(0, totalCount),
-                totalCount = totalCount.coerceAtLeast(1)
+                totalCount = totalCount.coerceAtLeast(1),
+                selectedAnswers = selectedAnswers,
+                attemptCount = nextAttemptCount
             )
-            val best = if (existing != null && existing.correctCount >= newResult.correctCount) {
-                existing
+            val best = if (existing != null && existing.correctCount > newResult.correctCount) {
+                existing.copy(attemptCount = nextAttemptCount)
             } else {
                 newResult
             }
@@ -80,10 +89,34 @@ class NeedoraViewModel : ViewModel() {
         }
     }
 
-    fun markActivityCompleted(activityId: String) {
+    fun recordDrillAttempt(activityId: String, selectedIndex: Int) {
         _uiState.update { state ->
-            state.copy(completedActivityIds = state.completedActivityIds + activityId)
+            val activity = state.preparednessActivities.find { it.id == activityId } ?: return@update state
+            val isCorrect = selectedIndex == activity.correctOptionIndex
+            val existing = state.drillResults[activityId]
+            val alreadyPassed = existing?.isCorrect == true
+            val attemptResult = DrillAttemptResult(
+                activityId = activityId,
+                selectedIndex = selectedIndex,
+                isCorrect = isCorrect || alreadyPassed,
+                attempts = (existing?.attempts ?: 0) + 1,
+                pointsEarned = if (isCorrect || alreadyPassed) activity.points else 0
+            )
+            val updatedCompleted = if (isCorrect) {
+                state.completedActivityIds + activityId
+            } else {
+                state.completedActivityIds
+            }
+            state.copy(
+                drillResults = state.drillResults + (activityId to attemptResult),
+                completedActivityIds = updatedCompleted
+            )
         }
+    }
+
+    fun markActivityCompleted(activityId: String) {
+        val activity = _uiState.value.preparednessActivities.find { it.id == activityId } ?: return
+        recordDrillAttempt(activityId, activity.correctOptionIndex)
     }
 
     fun filterDisasterCategories(

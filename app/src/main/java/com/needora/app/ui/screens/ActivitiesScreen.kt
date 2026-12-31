@@ -1,6 +1,10 @@
 package com.needora.app.ui.screens
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,26 +22,33 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.VolunteerActivism
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -49,14 +60,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.needora.app.model.DisasterQuiz
+import com.needora.app.model.DrillAttemptResult
 import com.needora.app.model.NeedoraUiState
 import com.needora.app.model.PreparednessActivity
 import com.needora.app.model.QuizAttemptResult
 import com.needora.app.ui.components.EmptyStateCard
+import com.needora.app.ui.components.SectionHeader
 import com.needora.app.ui.components.severityColor
 import com.needora.app.ui.theme.BlueBright
 import com.needora.app.ui.theme.BlueDeep
@@ -64,6 +79,7 @@ import com.needora.app.ui.theme.BlueMid
 import com.needora.app.ui.theme.BluePrimary
 import com.needora.app.ui.theme.StatusCritical
 import com.needora.app.ui.theme.StatusSafe
+import com.needora.app.ui.theme.StatusWarning
 
 private enum class ActivityFilter(val label: String) {
     ALL("All"),
@@ -88,7 +104,9 @@ private data class ActivityEntry(
 fun ActivitiesScreen(
     uiState: NeedoraUiState,
     onQuizClick: (String) -> Unit = {},
+    onDrillAttempt: (String, Int) -> Unit = { _, _ -> },
     onActivityCompleted: (String) -> Unit = {},
+    onOpenChecklistClick: () -> Unit = {},
     onAlertClick: (String) -> Unit,
     onShelterClick: (String) -> Unit,
     onRequestsClick: () -> Unit,
@@ -96,7 +114,8 @@ fun ActivitiesScreen(
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
     var feedFilter by remember { mutableStateOf(ActivityFilter.ALL) }
-    val tabs = listOf("Quizzes", "Drills", "Feed")
+    var reviewQuiz by remember { mutableStateOf<DisasterQuiz?>(null) }
+    val tabs = listOf("Quizzes", "Drills", "Summary", "Feed")
 
     val allEntries = remember(uiState.alerts, uiState.requests, uiState.savedShelterIds, uiState.checkedPreparednessIds) {
         buildList {
@@ -177,7 +196,7 @@ fun ActivitiesScreen(
                 color = MaterialTheme.colorScheme.onBackground
             )
             Text(
-                text = "Awareness quizzes, safety drills & live activity feed",
+                text = "Scores, correct answers, drills & performance summary",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -188,7 +207,7 @@ fun ActivitiesScreen(
                 Tab(
                     selected = selectedTab == index,
                     onClick = { selectedTab = index },
-                    text = { Text(title) }
+                    text = { Text(title, maxLines = 1) }
                 )
             }
         }
@@ -205,7 +224,8 @@ fun ActivitiesScreen(
                         quizzesDone = uiState.completedQuizzesCount,
                         totalQuizzes = uiState.quizzes.size,
                         drillsDone = uiState.completedActivityIds.size,
-                        totalDrills = uiState.preparednessActivities.size
+                        totalDrills = uiState.preparednessActivities.size,
+                        onViewSummaryClick = { selectedTab = 2 }
                     )
                 }
 
@@ -213,7 +233,8 @@ fun ActivitiesScreen(
                     QuizSummaryCard(
                         quiz = quiz,
                         result = uiState.quizResults[quiz.id],
-                        onClick = { onQuizClick(quiz.id) }
+                        onClick = { onQuizClick(quiz.id) },
+                        onReviewClick = { reviewQuiz = quiz }
                     )
                 }
                 item { Spacer(modifier = Modifier.height(10.dp)) }
@@ -235,11 +256,25 @@ fun ActivitiesScreen(
                     InteractiveDrillCard(
                         activity = activity,
                         isCompleted = activity.id in uiState.completedActivityIds,
-                        onCorrectAnswered = { onActivityCompleted(activity.id) }
+                        drillResult = uiState.drillResults[activity.id],
+                        onSubmitAttempt = { selectedIdx ->
+                            onDrillAttempt(activity.id, selectedIdx)
+                            if (selectedIdx == activity.correctOptionIndex) {
+                                onActivityCompleted(activity.id)
+                            }
+                        }
                     )
                 }
                 item { Spacer(modifier = Modifier.height(10.dp)) }
             }
+
+            2 -> PerformanceSummaryTab(
+                uiState = uiState,
+                onStartQuiz = onQuizClick,
+                onReviewQuiz = { reviewQuiz = it },
+                onOpenDrills = { selectedTab = 1 },
+                onOpenChecklist = onOpenChecklistClick
+            )
 
             else -> Column(modifier = Modifier.fillMaxSize()) {
                 LazyRow(
@@ -354,6 +389,442 @@ fun ActivitiesScreen(
             }
         }
     }
+
+    reviewQuiz?.let { quiz ->
+        QuizAnswerKeyDialog(
+            quiz = quiz,
+            result = uiState.quizResults[quiz.id],
+            onDismiss = { reviewQuiz = null }
+        )
+    }
+}
+
+@Composable
+private fun PerformanceSummaryTab(
+    uiState: NeedoraUiState,
+    onStartQuiz: (String) -> Unit,
+    onReviewQuiz: (DisasterQuiz) -> Unit,
+    onOpenDrills: () -> Unit,
+    onOpenChecklist: () -> Unit
+) {
+    val animatedCompletion by animateFloatAsState(
+        targetValue = uiState.overallCompletionPercent / 100f,
+        animationSpec = tween(durationMillis = 520, easing = FastOutSlowInEasing),
+        label = "overall_performance_ring"
+    )
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        // Overall Performance Hero Card
+        item {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(Brush.linearGradient(colors = listOf(BlueDeep, BlueMid, BlueBright)))
+                    .padding(18.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Box(modifier = Modifier.size(92.dp), contentAlignment = Alignment.Center) {
+                        Canvas(modifier = Modifier.fillMaxSize()) {
+                            val stroke = 9.dp.toPx()
+                            drawArc(
+                                color = Color.White.copy(alpha = 0.22f),
+                                startAngle = -90f,
+                                sweepAngle = 360f,
+                                useCenter = false,
+                                style = Stroke(width = stroke, cap = StrokeCap.Round)
+                            )
+                            drawArc(
+                                color = Color.White,
+                                startAngle = -90f,
+                                sweepAngle = 360f * animatedCompletion,
+                                useCenter = false,
+                                style = Stroke(width = stroke, cap = StrokeCap.Round)
+                            )
+                        }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = "${uiState.overallCompletionPercent}%",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                            Text(
+                                text = "overall",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White.copy(alpha = 0.85f)
+                            )
+                        }
+                    }
+
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = Color.White.copy(alpha = 0.16f)
+                        ) {
+                            Text(
+                                text = uiState.performanceSummaryLabel,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White,
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                            )
+                        }
+                        Text(
+                            text = "${uiState.awarenessScoreXp} / ${uiState.maxAwarenessScoreXp} XP",
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                        Text(
+                            text = "Quiz accuracy: ${uiState.overallQuizAccuracyPercent}% · ${uiState.passedQuizzesCount}/${uiState.quizzes.size} passed",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color(0xFFDBEAFE)
+                        )
+                    }
+                }
+            }
+        }
+
+        // 3 Performance KPI Tiles
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                SummaryKpiTile(
+                    value = "${uiState.completedQuizzesCount}/${uiState.quizzes.size}",
+                    label = "Quizzes Done",
+                    accent = BluePrimary,
+                    modifier = Modifier.weight(1f)
+                )
+                SummaryKpiTile(
+                    value = "${uiState.totalQuizCorrectCount}/${uiState.totalQuizQuestionsAvailable}",
+                    label = "Correct Answers",
+                    accent = StatusSafe,
+                    modifier = Modifier.weight(1f)
+                )
+                SummaryKpiTile(
+                    value = "${uiState.completedActivityIds.size}/${uiState.preparednessActivities.size}",
+                    label = "Drills Passed",
+                    accent = Color(0xFF0284C7),
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+
+        // Quiz-by-Quiz Scores & Answer Keys
+        item { SectionHeader(title = "Quiz scores & status") }
+        items(uiState.quizzes, key = { "sum_${it.id}" }) { quiz ->
+            val result = uiState.quizResults[quiz.id]
+            val statusColor = when {
+                result == null -> MaterialTheme.colorScheme.onSurfaceVariant
+                result.passed -> StatusSafe
+                else -> StatusWarning
+            }
+            val statusText = result?.statusLabel ?: "Not Started"
+            val progressFrac = if (result == null) 0f else result.percentage / 100f
+
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(quiz.title, style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                text = if (result != null) {
+                                    "Score: ${result.correctCount}/${result.totalCount} (${result.percentage}%) · ${result.attemptCount} ${if (result.attemptCount == 1) "attempt" else "attempts"}"
+                                } else {
+                                    "${quiz.questions.size} questions · Not attempted yet"
+                                },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = statusColor.copy(alpha = 0.12f)
+                        ) {
+                            Text(
+                                text = statusText,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = statusColor,
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+
+                    LinearProgressIndicator(
+                        progress = { progressFrac },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(999.dp)),
+                        color = statusColor,
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        TextButton(onClick = { onReviewQuiz(quiz) }) {
+                            Text("Correct Answers")
+                        }
+                        Spacer(modifier = Modifier.width(4.dp))
+                        OutlinedButton(
+                            onClick = { onStartQuiz(quiz.id) },
+                            shape = RoundedCornerShape(10.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 5.dp)
+                        ) {
+                            Text(if (result == null) "Start" else "Retake")
+                        }
+                    }
+                }
+            }
+        }
+
+        // Preparedness Drills Breakdown
+        item {
+            SectionHeader(
+                title = "Preparedness drills",
+                actionLabel = "Open Drills",
+                onActionClick = onOpenDrills
+            )
+        }
+        items(uiState.preparednessActivities, key = { "sum_drill_${it.id}" }) { activity ->
+            val drillResult = uiState.drillResults[activity.id]
+            val completed = activity.id in uiState.completedActivityIds
+            val statusColor = when {
+                completed -> StatusSafe
+                drillResult != null && !drillResult.isCorrect -> StatusWarning
+                else -> MaterialTheme.colorScheme.onSurfaceVariant
+            }
+            val statusLabel = when {
+                completed -> "Completed"
+                drillResult != null -> "Retry Needed"
+                else -> "Pending"
+            }
+
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(activity.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = statusColor.copy(alpha = 0.12f)
+                        ) {
+                            Text(
+                                text = statusLabel,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = statusColor,
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                    Text(
+                        text = if (drillResult != null) {
+                            "Score: ${if (completed) activity.points else 0}/${activity.points} XP · ${drillResult.attempts} ${if (drillResult.attempts == 1) "try" else "tries"}"
+                        } else {
+                            "Worth ${activity.points} XP · Not attempted"
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (completed) {
+                        Text(
+                            text = "Correct answer: ${activity.options[activity.correctOptionIndex]}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = StatusSafe,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                }
+            }
+        }
+
+        // Emergency Kit Checklist Summary Card
+        item {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .clickable(onClick = onOpenChecklist),
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f))
+            ) {
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(Icons.Rounded.Checklist, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Column {
+                            Text("Emergency Go-Bag Checklist", style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                text = "${uiState.completedChecklistCount}/${uiState.totalChecklistCount} packed (${(uiState.preparednessProgress * 100).toInt()}%)",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    Text(
+                        text = if (uiState.isChecklistComplete) "Complete" else "Open",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (uiState.isChecklistComplete) StatusSafe else MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+        }
+
+        item { Spacer(modifier = Modifier.height(10.dp)) }
+    }
+}
+
+@Composable
+private fun SummaryKpiTile(
+    value: String,
+    label: String,
+    accent: Color,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = accent
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1
+            )
+        }
+    }
+}
+
+@Composable
+private fun QuizAnswerKeyDialog(
+    quiz: DisasterQuiz,
+    result: QuizAttemptResult?,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("${quiz.title} — Answers") },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (result != null) {
+                    Text(
+                        text = "Your best score: ${result.correctCount}/${result.totalCount} (${result.percentage}% · ${result.statusLabel})",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (result.passed) StatusSafe else StatusWarning
+                    )
+                }
+                quiz.questions.forEachIndexed { idx, q ->
+                    val picked = result?.selectedAnswers?.get(q.id)
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Text(
+                                text = "Q${idx + 1}. ${q.prompt}",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            if (picked != null && picked != q.correctIndex) {
+                                Text(
+                                    text = "Your answer: ${q.options[picked]}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = StatusCritical
+                                )
+                            }
+                            Text(
+                                text = "Correct: ${q.options[q.correctIndex]}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = StatusSafe,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = q.explanation,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Close")
+            }
+        }
+    )
 }
 
 @Composable
@@ -362,13 +833,15 @@ private fun AwarenessXpBanner(
     quizzesDone: Int,
     totalQuizzes: Int,
     drillsDone: Int,
-    totalDrills: Int
+    totalDrills: Int,
+    onViewSummaryClick: () -> Unit
 ) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
             .background(Brush.linearGradient(colors = listOf(BlueDeep, BlueMid, BlueBright)))
+            .clickable(onClick = onViewSummaryClick)
             .padding(18.dp)
     ) {
         Row(
@@ -395,7 +868,7 @@ private fun AwarenessXpBanner(
                     color = Color.White
                 )
                 Text(
-                    text = "Quizzes $quizzesDone/$totalQuizzes · Drills $drillsDone/$totalDrills",
+                    text = "Quizzes $quizzesDone/$totalQuizzes · Drills $drillsDone/$totalDrills · Tap for Summary",
                     style = MaterialTheme.typography.labelSmall,
                     color = Color(0xFFDBEAFE)
                 )
@@ -417,7 +890,8 @@ private fun AwarenessXpBanner(
 private fun QuizSummaryCard(
     quiz: DisasterQuiz,
     result: QuizAttemptResult?,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onReviewClick: () -> Unit
 ) {
     Surface(
         modifier = Modifier
@@ -462,14 +936,14 @@ private fun QuizSummaryCard(
                 if (result != null) {
                     Surface(
                         shape = RoundedCornerShape(999.dp),
-                        color = (if (result.passed) StatusSafe else BluePrimary).copy(alpha = 0.12f)
+                        color = (if (result.passed) StatusSafe else StatusWarning).copy(alpha = 0.12f)
                     ) {
                         Text(
-                            text = "${result.correctCount}/${result.totalCount}",
-                            style = MaterialTheme.typography.labelMedium,
+                            text = "${result.correctCount}/${result.totalCount} · ${result.statusLabel}",
+                            style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = if (result.passed) StatusSafe else BluePrimary,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            color = if (result.passed) StatusSafe else StatusWarning,
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
                         )
                     }
                 }
@@ -480,11 +954,17 @@ private fun QuizSummaryCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = if (result != null) "Best score: ${result.percentage}%" else "Instant answer validation",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                if (result != null) {
+                    TextButton(onClick = onReviewClick) {
+                        Text("View Answers")
+                    }
+                } else {
+                    Text(
+                        text = "Instant answer validation",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 Button(
                     onClick = onClick,
                     shape = RoundedCornerShape(10.dp),
@@ -503,7 +983,8 @@ private fun QuizSummaryCard(
 private fun InteractiveDrillCard(
     activity: PreparednessActivity,
     isCompleted: Boolean,
-    onCorrectAnswered: () -> Unit
+    drillResult: DrillAttemptResult?,
+    onSubmitAttempt: (Int) -> Unit
 ) {
     var selectedOption by remember(activity.id) { mutableStateOf<Int?>(null) }
     var validated by remember(activity.id) { mutableStateOf(false) }
@@ -546,7 +1027,13 @@ private fun InteractiveDrillCard(
                         Text("Completed · +${activity.points} XP", style = MaterialTheme.typography.labelSmall, color = StatusSafe, fontWeight = FontWeight.Bold)
                     }
                 } else {
-                    Text("+${activity.points} XP", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        text = if (drillResult != null) "Try ${drillResult.attempts} · ${activity.points} XP"
+                        else "+${activity.points} XP",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
             }
 
@@ -621,11 +1108,10 @@ private fun InteractiveDrillCard(
 
             Button(
                 onClick = {
-                    if (selectedOption != null) {
+                    val chosen = selectedOption
+                    if (chosen != null) {
                         validated = true
-                        if (selectedOption == activity.correctOptionIndex) {
-                            onCorrectAnswered()
-                        }
+                        onSubmitAttempt(chosen)
                     }
                 },
                 enabled = selectedOption != null,

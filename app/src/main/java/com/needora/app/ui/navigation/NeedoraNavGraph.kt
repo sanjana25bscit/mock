@@ -294,7 +294,11 @@ fun NeedoraApp(
                     onQuizClick = { quizId ->
                         navController.navigate(NeedoraRoute.Quiz.createRoute(quizId))
                     },
+                    onDrillAttempt = viewModel::recordDrillAttempt,
                     onActivityCompleted = viewModel::markActivityCompleted,
+                    onOpenChecklistClick = {
+                        navController.navigate(NeedoraRoute.Checklist.route)
+                    },
                     onAlertClick = { alertId ->
                         navController.navigate(NeedoraRoute.AlertDetail.createRoute(alertId))
                     },
@@ -511,8 +515,8 @@ fun NeedoraApp(
                     QuizScreen(
                         quiz = quiz,
                         onBackClick = { navController.popBackStack() },
-                        onQuizCompleted = { correct, total ->
-                            viewModel.recordQuizResult(quiz.id, correct, total)
+                        onQuizCompleted = { correct, total, answers ->
+                            viewModel.recordQuizResult(quiz.id, correct, total, answers)
                         }
                     )
                 }

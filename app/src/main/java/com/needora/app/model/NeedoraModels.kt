@@ -224,12 +224,30 @@ data class DisasterQuiz(
 data class QuizAttemptResult(
     val quizId: String,
     val correctCount: Int,
-    val totalCount: Int
+    val totalCount: Int,
+    val selectedAnswers: Map<String, Int> = emptyMap(),
+    val attemptCount: Int = 1
 ) {
     val percentage: Int
         get() = if (totalCount == 0) 0 else ((correctCount * 100f) / totalCount).toInt()
     val passed: Boolean
         get() = percentage >= 75
+    val statusLabel: String
+        get() = when {
+            passed -> "Passed"
+            else -> "Needs Review"
+        }
+}
+
+data class DrillAttemptResult(
+    val activityId: String,
+    val selectedIndex: Int,
+    val isCorrect: Boolean,
+    val attempts: Int = 1,
+    val pointsEarned: Int = 0
+) {
+    val statusLabel: String
+        get() = if (isCorrect) "Completed" else "Retry Needed"
 }
 
 data class PreparednessActivity(
@@ -276,6 +294,7 @@ data class NeedoraUiState(
     val quizzes: List<DisasterQuiz> = emptyList(),
     val quizResults: Map<String, QuizAttemptResult> = emptyMap(),
     val preparednessActivities: List<PreparednessActivity> = emptyList(),
+    val drillResults: Map<String, DrillAttemptResult> = emptyMap(),
     val completedActivityIds: Set<String> = emptySet(),
     val checkedPreparednessIds: Set<String> = emptySet(),
     val savedShelterIds: Set<String> = emptySet(),
@@ -321,8 +340,21 @@ data class NeedoraUiState(
     val completedQuizzesCount: Int
         get() = quizResults.size
 
+    val passedQuizzesCount: Int
+        get() = quizResults.values.count { it.passed }
+
     val totalQuizCorrectCount: Int
         get() = quizResults.values.sumOf { it.correctCount }
+
+    val totalQuizQuestionsAttempted: Int
+        get() = quizResults.values.sumOf { it.totalCount }
+
+    val totalQuizQuestionsAvailable: Int
+        get() = quizzes.sumOf { it.questions.size }
+
+    val overallQuizAccuracyPercent: Int
+        get() = if (totalQuizQuestionsAttempted == 0) 0
+        else ((totalQuizCorrectCount * 100f) / totalQuizQuestionsAttempted).toInt()
 
     val totalActivityPoints: Int
         get() = preparednessActivities
@@ -331,6 +363,25 @@ data class NeedoraUiState(
 
     val awarenessScoreXp: Int
         get() = (totalQuizCorrectCount * 20) + totalActivityPoints
+
+    val maxAwarenessScoreXp: Int
+        get() = (totalQuizQuestionsAvailable * 20) + preparednessActivities.sumOf { it.points }
+
+    val overallCompletionPercent: Int
+        get() {
+            val totalUnits = quizzes.size + preparednessActivities.size + preparednessItems.size
+            if (totalUnits == 0) return 0
+            val completedUnits = completedQuizzesCount + completedActivityIds.size + completedChecklistCount
+            return ((completedUnits * 100f) / totalUnits).toInt().coerceIn(0, 100)
+        }
+
+    val performanceSummaryLabel: String
+        get() = when {
+            completedQuizzesCount == 0 && completedActivityIds.isEmpty() -> "Getting Started"
+            overallQuizAccuracyPercent >= 85 && completedActivityIds.size == preparednessActivities.size -> "Readiness Champion"
+            overallQuizAccuracyPercent >= 70 || overallCompletionPercent >= 60 -> "Strong Progress"
+            else -> "Keep Practicing"
+        }
 
     val filteredAlerts: List<DisasterAlert>
         get() {

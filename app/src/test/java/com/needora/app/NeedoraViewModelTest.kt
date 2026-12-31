@@ -292,7 +292,15 @@ class NeedoraViewModelTest {
 
         // Completing a drill awards its points
         val activity = vm.uiState.value.preparednessActivities.first()
-        vm.markActivityCompleted(activity.id)
+        vm.recordDrillAttempt(activity.id, (activity.correctOptionIndex + 1) % activity.options.size)
+        assertEquals(false, vm.uiState.value.drillResults[activity.id]?.isCorrect)
+        assertEquals(80, vm.uiState.value.awarenessScoreXp)
+
+        vm.recordDrillAttempt(activity.id, activity.correctOptionIndex)
+        assertEquals(true, vm.uiState.value.drillResults[activity.id]?.isCorrect)
+        assertEquals(2, vm.uiState.value.drillResults[activity.id]?.attempts)
         assertEquals(80 + activity.points, vm.uiState.value.awarenessScoreXp)
+        assertEquals(100, vm.uiState.value.overallQuizAccuracyPercent)
+        assertTrue(vm.uiState.value.overallCompletionPercent > 0)
     }
 }

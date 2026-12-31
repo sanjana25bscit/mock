@@ -69,12 +69,13 @@ import com.needora.app.ui.theme.StatusSafe
 fun QuizScreen(
     quiz: DisasterQuiz,
     onBackClick: () -> Unit,
-    onQuizCompleted: (correctCount: Int, totalCount: Int) -> Unit
+    onQuizCompleted: (correctCount: Int, totalCount: Int, selectedAnswers: Map<String, Int>) -> Unit
 ) {
     var currentIndex by remember(quiz.id) { mutableIntStateOf(0) }
     var selectedOption by remember(quiz.id, currentIndex) { mutableStateOf<Int?>(null) }
     var answerChecked by remember(quiz.id, currentIndex) { mutableStateOf(false) }
     var correctCount by remember(quiz.id) { mutableIntStateOf(0) }
+    var recordedAnswers by remember(quiz.id) { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var finished by remember(quiz.id) { mutableStateOf(false) }
 
     val total = quiz.questions.size
@@ -197,6 +198,7 @@ fun QuizScreen(
                                 selectedOption = null
                                 answerChecked = false
                                 correctCount = 0
+                                recordedAnswers = emptyMap()
                                 finished = false
                             },
                             modifier = Modifier.weight(1f),
@@ -214,6 +216,81 @@ fun QuizScreen(
                             contentPadding = PaddingValues(vertical = 14.dp)
                         ) {
                             Text("Done")
+                        }
+                    }
+
+                    // Detailed Correct Answers Review List
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            text = "Answer Review & Correct Answers",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                        quiz.questions.forEachIndexed { index, q ->
+                            val picked = recordedAnswers[q.id]
+                            val right = picked == q.correctIndex
+                            val accent = if (right) StatusSafe else StatusCritical
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(16.dp),
+                                color = MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(1.dp, accent.copy(alpha = 0.35f))
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = "Question ${index + 1}",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = accent
+                                        )
+                                        Surface(
+                                            shape = RoundedCornerShape(999.dp),
+                                            color = accent.copy(alpha = 0.12f)
+                                        ) {
+                                            Text(
+                                                text = if (right) "Correct" else "Incorrect",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = accent,
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        text = q.prompt,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    if (!right && picked != null) {
+                                        Text(
+                                            text = "Your answer: ${q.options[picked]}",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = StatusCritical
+                                        )
+                                    }
+                                    Text(
+                                        text = "Correct answer: ${q.options[q.correctIndex]}",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = StatusSafe
+                                    )
+                                    Text(
+                                        text = q.explanation,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -404,9 +481,11 @@ fun QuizScreen(
                     if (!answerChecked) {
                         Button(
                             onClick = {
-                                if (selectedOption != null) {
+                                val choice = selectedOption
+                                if (choice != null) {
                                     answerChecked = true
-                                    if (selectedOption == currentQuestion.correctIndex) {
+                                    recordedAnswers = recordedAnswers + (currentQuestion.id to choice)
+                                    if (choice == currentQuestion.correctIndex) {
                                         correctCount += 1
                                     }
                                 }
@@ -425,7 +504,7 @@ fun QuizScreen(
                         Button(
                             onClick = {
                                 if (isLastQuestion) {
-                                    onQuizCompleted(correctCount, total)
+                                    onQuizCompleted(correctCount, total, recordedAnswers)
                                     finished = true
                                 } else {
                                     currentIndex += 1
