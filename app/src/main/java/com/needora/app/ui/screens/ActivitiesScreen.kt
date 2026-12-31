@@ -97,20 +97,22 @@ private data class ActivityEntry(
     val badge: String,
     val accent: Color,
     val icon: ImageVector,
-    val targetId: String? = null
+    val targetId: String? = null,
+    val logType: String? = null
 )
 
 @Composable
 fun ActivitiesScreen(
     uiState: NeedoraUiState,
-    onQuizClick: (String) -> Unit = {},
-    onDrillAttempt: (String, Int) -> Unit = { _, _ -> },
-    onActivityCompleted: (String) -> Unit = {},
-    onOpenChecklistClick: () -> Unit = {},
     onAlertClick: (String) -> Unit,
     onShelterClick: (String) -> Unit,
     onRequestsClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRequestClick: (String) -> Unit = { onRequestsClick() },
+    onQuizClick: (String) -> Unit = {},
+    onDrillAttempt: (String, Int) -> Unit = { _, _ -> },
+    onActivityCompleted: (String) -> Unit = {},
+    onOpenChecklistClick: () -> Unit = {}
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
     var feedFilter by remember { mutableStateOf(ActivityFilter.ALL) }
@@ -144,7 +146,8 @@ fun ActivitiesScreen(
                             "QUIZ" -> Icons.Rounded.Quiz
                             "DRILL" -> Icons.Rounded.EmojiEvents
                             else -> Icons.Rounded.CheckCircle
-                        }
+                        },
+                        logType = log.type
                     )
                 )
             }
@@ -341,8 +344,17 @@ fun ActivitiesScreen(
                                         when (entry.type) {
                                             ActivityFilter.ALERTS -> entry.targetId?.let(onAlertClick)
                                             ActivityFilter.SHELTERS -> entry.targetId?.let(onShelterClick)
-                                            ActivityFilter.REQUESTS -> onRequestsClick()
-                                            ActivityFilter.ALL -> Unit
+                                            ActivityFilter.REQUESTS -> {
+                                                val reqId = entry.targetId
+                                                if (reqId != null) onRequestClick(reqId)
+                                                else onRequestsClick()
+                                            }
+                                            ActivityFilter.ALL -> when (entry.logType) {
+                                                "QUIZ" -> selectedTab = 0
+                                                "DRILL" -> selectedTab = 1
+                                                "CHECKLIST" -> onOpenChecklistClick()
+                                                else -> selectedTab = 2
+                                            }
                                         }
                                     },
                                 shape = RoundedCornerShape(16.dp),

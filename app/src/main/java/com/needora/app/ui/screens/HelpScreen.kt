@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.LocationOn
@@ -28,16 +29,20 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -48,6 +53,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import com.needora.app.data.ReliefFormErrors
+import com.needora.app.data.ReliefRequestValidator
 import com.needora.app.model.NeedoraUiState
 import com.needora.app.model.ReliefCategory
 import com.needora.app.model.ReliefRequest
@@ -55,64 +62,73 @@ import com.needora.app.model.RequestStatus
 import com.needora.app.ui.components.EmergencyContactCard
 import com.needora.app.ui.components.EmptyStateCard
 import com.needora.app.ui.components.RequestStatusPill
+import com.needora.app.ui.theme.StatusCritical
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HelpScreen(
     uiState: NeedoraUiState,
-    initialTab: Int = 0,
-    openRequestDialogInitially: Boolean = false,
     onSubmitRequest: (ReliefCategory, String, String, String, Int) -> Unit,
     onMarkResolved: (String) -> Unit,
     onDismissBanner: () -> Unit,
     onCallNumber: (String) -> Unit,
     onTogglePreparedness: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    initialTab: Int = 0,
+    openRequestDialogInitially: Boolean = false,
+    onBackClick: (() -> Unit)? = null
 ) {
     var selectedTab by remember(initialTab) { mutableIntStateOf(initialTab) }
     var showRequestDialog by remember(openRequestDialogInitially) { mutableStateOf(openRequestDialogInitially) }
 
     val tabs = listOf("Requests", "Hotlines", "Checklist")
 
-    Column(modifier = modifier.fillMaxSize()) {
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                title = {
+                    Column {
+                        Text("Help & Relief")
+                        Text(
+                            text = "Request aid, call helplines & check readiness",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                },
+                navigationIcon = {
+                    if (onBackClick != null) {
+                        IconButton(onClick = onBackClick) {
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                        }
+                    }
+                },
+                actions = {
+                    Button(
+                        onClick = { showRequestDialog = true },
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier.padding(end = 8.dp)
+                    ) {
+                        Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("New")
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .fillMaxSize()
+                .padding(innerPadding)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text(
-                        text = "Help & Relief",
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                    Text(
-                        text = "Request aid, call helplines & check readiness",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                Button(
-                    onClick = { showRequestDialog = true },
-                    shape = RoundedCornerShape(12.dp),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
-                ) {
-                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("New")
-                }
-            }
-
             if (uiState.lastRequestId != null) {
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 ) {
                     Row(
                         modifier = Modifier
@@ -143,7 +159,6 @@ fun HelpScreen(
                     }
                 }
             }
-        }
 
         PrimaryTabRow(selectedTabIndex = selectedTab) {
             tabs.forEachIndexed { index, title ->
@@ -262,6 +277,7 @@ fun HelpScreen(
             }
 
             item { Spacer(modifier = Modifier.height(12.dp)) }
+        }
         }
     }
 
@@ -385,12 +401,27 @@ private fun NewReliefRequestDialog(
     var title by remember { mutableStateOf("") }
     var location by remember { mutableStateOf(defaultLocation) }
     var notes by remember { mutableStateOf("") }
+    var errors by remember { mutableStateOf(ReliefFormErrors()) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Request Relief Assistance") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (!errors.isValid && errors.summaryMessage != null) {
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = StatusCritical.copy(alpha = 0.10f),
+                        border = BorderStroke(1.dp, StatusCritical.copy(alpha = 0.30f))
+                    ) {
+                        Text(
+                            text = errors.summaryMessage.orEmpty(),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = StatusCritical,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
+                        )
+                    }
+                }
                 Text(
                     text = "Select type of help needed:",
                     style = MaterialTheme.typography.labelMedium,
@@ -407,16 +438,26 @@ private fun NewReliefRequestDialog(
                 }
                 OutlinedTextField(
                     value = title,
-                    onValueChange = { title = it },
-                    label = { Text("Brief summary") },
+                    onValueChange = {
+                        title = it
+                        if (errors.titleError != null) errors = errors.copy(titleError = null)
+                    },
+                    label = { Text("Brief summary *") },
                     placeholder = { Text("e.g., Need drinking water or rescue") },
+                    isError = errors.titleError != null,
+                    supportingText = errors.titleError?.let { msg -> { Text(msg) } },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = location,
-                    onValueChange = { location = it },
-                    label = { Text("Location / landmark") },
+                    onValueChange = {
+                        location = it
+                        if (errors.locationError != null) errors = errors.copy(locationError = null)
+                    },
+                    label = { Text("Location / landmark *") },
+                    isError = errors.locationError != null,
+                    supportingText = errors.locationError?.let { msg -> { Text(msg) } },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -431,7 +472,13 @@ private fun NewReliefRequestDialog(
         },
         confirmButton = {
             Button(
-                onClick = { onSubmit(category, title, location, notes, 1) },
+                onClick = {
+                    val result = ReliefRequestValidator.validateQuickRequest(title, location)
+                    errors = result
+                    if (result.isValid) {
+                        onSubmit(category, title.trim(), location.trim(), notes.trim(), 1)
+                    }
+                },
                 shape = RoundedCornerShape(10.dp)
             ) {
                 Text("Submit")

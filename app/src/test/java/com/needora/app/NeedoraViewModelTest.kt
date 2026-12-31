@@ -432,4 +432,18 @@ class NeedoraViewModelTest {
         )
         assertEquals("REQ-3011", nextReq.id)
     }
+
+    @Test
+    fun edgeCases_missingLookupsAndEmptySearchReturnSafely() {
+        val vm = NeedoraViewModel()
+        assertEquals(null, vm.getAlertById("nonexistent"))
+        assertEquals(null, vm.getShelterById("nonexistent"))
+        assertEquals(null, vm.getRequestById("nonexistent"))
+        assertEquals(null, vm.getDisasterCategoryById("nonexistent"))
+        assertEquals(null, vm.getQuizById("nonexistent"))
+
+        assertTrue(vm.filterDisasterCategories("   ").size == vm.uiState.value.disasterCategories.size)
+        assertTrue(vm.filterReliefRequests("   ").size == vm.uiState.value.requests.size)
+        assertTrue(vm.filterReliefRequests("zzzz_no_match").isEmpty())
+    }
 }

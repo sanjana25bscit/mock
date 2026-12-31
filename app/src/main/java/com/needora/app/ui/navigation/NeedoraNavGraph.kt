@@ -1,16 +1,19 @@
 package com.needora.app.ui.navigation
 
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.Button
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import kotlinx.coroutines.delay
@@ -148,19 +151,37 @@ fun NeedoraApp(
     }
 
     val dialNumber: (String) -> Unit = { number ->
-        val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$number"))
+        val intent = Intent(Intent.ACTION_DIAL, "tel:$number".toUri())
         runCatching { context.startActivity(intent) }
     }
 
     val openNotificationTarget: (String?) -> Unit = { targetKey ->
         when {
             targetKey == null -> Unit
-            targetKey.startsWith("alert:") ->
-                navController.navigate(NeedoraRoute.AlertDetail.createRoute(targetKey.removePrefix("alert:")))
-            targetKey.startsWith("request:") ->
-                navController.navigate(NeedoraRoute.ReliefRequestDetail.createRoute(targetKey.removePrefix("request:")))
-            targetKey.startsWith("quiz:") ->
-                navController.navigate(NeedoraRoute.Quiz.createRoute(targetKey.removePrefix("quiz:")))
+            targetKey.startsWith("alert:") -> {
+                val id = targetKey.removePrefix("alert:")
+                if (viewModel.getAlertById(id) != null) {
+                    navController.navigate(NeedoraRoute.AlertDetail.createRoute(id))
+                } else {
+                    navController.navigate(NeedoraRoute.Alerts.route)
+                }
+            }
+            targetKey.startsWith("request:") -> {
+                val id = targetKey.removePrefix("request:")
+                if (viewModel.getRequestById(id) != null) {
+                    navController.navigate(NeedoraRoute.ReliefRequestDetail.createRoute(id))
+                } else {
+                    navigateTab(NeedoraRoute.ReliefBoard)
+                }
+            }
+            targetKey.startsWith("quiz:") -> {
+                val id = targetKey.removePrefix("quiz:")
+                if (viewModel.getQuizById(id) != null) {
+                    navController.navigate(NeedoraRoute.Quiz.createRoute(id))
+                } else {
+                    navigateTab(NeedoraRoute.Activities)
+                }
+            }
             targetKey == "checklist" ->
                 navController.navigate(NeedoraRoute.Checklist.route)
             targetKey == "shelters" ->
@@ -354,6 +375,9 @@ fun NeedoraApp(
                     onRequestsClick = {
                         openReliefDialog = false
                         navigateTab(NeedoraRoute.ReliefBoard)
+                    },
+                    onRequestClick = { requestId ->
+                        navController.navigate(NeedoraRoute.ReliefRequestDetail.createRoute(requestId))
                     }
                 )
             }
@@ -380,7 +404,8 @@ fun NeedoraApp(
                     onSeveritySelected = viewModel::selectSeverityFilter,
                     onAlertClick = { alertId ->
                         navController.navigate(NeedoraRoute.AlertDetail.createRoute(alertId))
-                    }
+                    },
+                    onBackClick = { navController.popBackStack() }
                 )
             }
 
@@ -392,7 +417,8 @@ fun NeedoraApp(
                     onBookmarkClick = viewModel::toggleSavedShelter,
                     onShelterClick = { shelterId ->
                         navController.navigate(NeedoraRoute.ShelterDetail.createRoute(shelterId))
-                    }
+                    },
+                    onBackClick = { navController.popBackStack() }
                 )
             }
 
@@ -405,7 +431,8 @@ fun NeedoraApp(
                     onMarkResolved = viewModel::markRequestResolved,
                     onDismissBanner = viewModel::dismissLastRequestBanner,
                     onCallNumber = dialNumber,
-                    onTogglePreparedness = viewModel::togglePreparednessItem
+                    onTogglePreparedness = viewModel::togglePreparednessItem,
+                    onBackClick = { navController.popBackStack() }
                 )
             }
 
@@ -449,6 +476,12 @@ fun NeedoraApp(
                         onBackClick = { navController.popBackStack() },
                         onFindShelterClick = { navController.navigate(NeedoraRoute.Shelters.route) }
                     )
+                } else {
+                    MissingContentFallback(
+                        title = "Alert unavailable",
+                        message = "This alert may have been cleared or expired.",
+                        onBackClick = { navController.popBackStack() }
+                    )
                 }
             }
 
@@ -476,6 +509,12 @@ fun NeedoraApp(
                             openReliefDialog = false
                             navigateTab(NeedoraRoute.ReliefBoard)
                         }
+                    )
+                } else {
+                    MissingContentFallback(
+                        title = "Shelter unavailable",
+                        message = "We couldn't find that shelter right now.",
+                        onBackClick = { navController.popBackStack() }
                     )
                 }
             }
@@ -566,6 +605,12 @@ fun NeedoraApp(
                         },
                         onCallRequester = dialNumber
                     )
+                } else {
+                    MissingContentFallback(
+                        title = "Request removed",
+                        message = "This relief request is no longer on the board.",
+                        onBackClick = { navController.popBackStack() }
+                    )
                 }
             }
 
@@ -582,6 +627,12 @@ fun NeedoraApp(
                         onQuizCompleted = { correct, total, answers ->
                             viewModel.recordQuizResult(quiz.id, correct, total, answers)
                         }
+                    )
+                } else {
+                    MissingContentFallback(
+                        title = "Quiz unavailable",
+                        message = "We couldn't load that quiz. Please return and try again.",
+                        onBackClick = { navController.popBackStack() }
                     )
                 }
             }
@@ -600,6 +651,12 @@ fun NeedoraApp(
                         onRequestHelpClick = {
                             navController.navigate(NeedoraRoute.ReliefRequestForm.createRoute(ReliefCategory.RESCUE))
                         }
+                    )
+                } else {
+                    MissingContentFallback(
+                        title = "Guide unavailable",
+                        message = "That disaster category could not be found.",
+                        onBackClick = { navController.popBackStack() }
                     )
                 }
             }
@@ -626,6 +683,27 @@ fun NeedoraApp(
                     onDismiss = viewModel::dismissBannerNotification
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun MissingContentFallback(
+    title: String,
+    message: String,
+    onBackClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
+        Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Button(onClick = onBackClick) {
+            Text("Go Back")
         }
     }
 }

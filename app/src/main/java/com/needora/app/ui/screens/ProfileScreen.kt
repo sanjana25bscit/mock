@@ -76,6 +76,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.needora.app.BuildConfig
+import com.needora.app.data.AuthValidator
 import com.needora.app.model.NeedoraUiState
 import com.needora.app.ui.components.SectionHeader
 import com.needora.app.ui.theme.BlueBright
@@ -840,6 +841,10 @@ private fun EditProfileDialog(
     var bloodGroup by remember { mutableStateOf(uiState.profile.bloodGroup) }
     var ecName by remember { mutableStateOf(uiState.profile.emergencyContactName) }
     var ecPhone by remember { mutableStateOf(uiState.profile.emergencyContactPhone) }
+    var nameError by remember { mutableStateOf<String?>(null) }
+    var phoneError by remember { mutableStateOf<String?>(null) }
+    var addressError by remember { mutableStateOf<String?>(null) }
+    var ecPhoneError by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -851,22 +856,37 @@ private fun EditProfileDialog(
             ) {
                 OutlinedTextField(
                     value = name,
-                    onValueChange = { name = it },
-                    label = { Text("Full name") },
+                    onValueChange = {
+                        name = it
+                        if (nameError != null) nameError = AuthValidator.validateName(it)
+                    },
+                    label = { Text("Full name *") },
+                    isError = nameError != null,
+                    supportingText = nameError?.let { msg -> { Text(msg) } },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = phone,
-                    onValueChange = { phone = it },
-                    label = { Text("Phone number") },
+                    onValueChange = {
+                        phone = it
+                        if (phoneError != null) phoneError = AuthValidator.validatePhone(it)
+                    },
+                    label = { Text("Phone number *") },
+                    isError = phoneError != null,
+                    supportingText = phoneError?.let { msg -> { Text(msg) } },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = address,
-                    onValueChange = { address = it },
-                    label = { Text("Home location") },
+                    onValueChange = {
+                        address = it
+                        if (addressError != null) addressError = null
+                    },
+                    label = { Text("Home location *") },
+                    isError = addressError != null,
+                    supportingText = addressError?.let { msg -> { Text(msg) } },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -886,8 +906,13 @@ private fun EditProfileDialog(
                 )
                 OutlinedTextField(
                     value = ecPhone,
-                    onValueChange = { ecPhone = it },
+                    onValueChange = {
+                        ecPhone = it
+                        if (ecPhoneError != null) ecPhoneError = null
+                    },
                     label = { Text("Emergency contact phone") },
+                    isError = ecPhoneError != null,
+                    supportingText = ecPhoneError?.let { msg -> { Text(msg) } },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -895,7 +920,19 @@ private fun EditProfileDialog(
         },
         confirmButton = {
             Button(
-                onClick = { onSave(name, phone, address, bloodGroup, ecName, ecPhone) },
+                onClick = {
+                    val nErr = AuthValidator.validateName(name)
+                    val pErr = AuthValidator.validatePhone(phone)
+                    val aErr = if (address.trim().length < 3) "Enter your home area or address" else null
+                    val eErr = if (ecPhone.trim().isNotEmpty()) AuthValidator.validatePhone(ecPhone) else null
+                    nameError = nErr
+                    phoneError = pErr
+                    addressError = aErr
+                    ecPhoneError = eErr
+                    if (nErr == null && pErr == null && aErr == null && eErr == null) {
+                        onSave(name.trim(), phone.trim(), address.trim(), bloodGroup.trim(), ecName.trim(), ecPhone.trim())
+                    }
+                },
                 shape = RoundedCornerShape(10.dp)
             ) {
                 Text("Save")
