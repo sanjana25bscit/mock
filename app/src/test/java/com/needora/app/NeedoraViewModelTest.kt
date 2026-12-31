@@ -85,8 +85,15 @@ class NeedoraViewModelTest {
     fun dashboard_hasPreparednessResourcesWithSteps() {
         val vm = NeedoraViewModel()
         val resources = vm.uiState.value.preparednessResources
-        assertTrue(resources.size >= 4)
-        assertTrue(resources.all { it.steps.isNotEmpty() && it.title.isNotBlank() })
+        assertTrue(resources.size >= 6)
+        assertTrue(
+            resources.all {
+                it.steps.isNotEmpty() &&
+                    it.preventionTips.isNotEmpty() &&
+                    it.illustrationKey.isNotBlank() &&
+                    it.title.isNotBlank()
+            }
+        )
     }
 
     @Test

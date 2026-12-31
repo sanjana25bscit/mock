@@ -27,7 +27,7 @@ A modern native Android application built with **Kotlin**, **Jetpack Compose**, 
 - **5-Tab Bottom Navigation:** Quick switching across **Home**, **Relief Board**, **Learn**, **Activities**, and **Profile** with live badges for active relief requests and critical alerts.
 - **Disaster Categories & Playbooks:** Dedicated **Flood**, **Earthquake**, **Cyclone**, **Fire**, and **Landslide** cards on **Home** and **Learn** opening a full detail screen (`DisasterCategoryDetailScreen.kt`) with warning signs, step-by-step during/after guidance, essential kit chips, one-tap helpline dial, and relief request shortcut.
 - **Relief Board:** Prioritized community request board (`P1 Rescue`, `P2 Medical`, `P3 Supplies`), status filter chips (`All`, `Active`, `Dispatched`, `Resolved`), new request dialog, mark-resolved action, and quick links to **Shelters** and **Hotlines**.
-- **Learn & Prepare:** Readiness score card, filterable offline safety guides with step-by-step reader dialog, and interactive emergency go-bag checklist.
+- **Learn & Prepare:** Readiness score card, 6 **Illustrated Prevention & Safety Guides** (`SafetyIllustrations.kt`) with custom Compose vector artwork, plain-English prevention tips, numbered quick action steps, and an interactive emergency go-bag checklist.
 - **Activities:** Chronological activity feed combining live disaster alerts, relief request updates, saved shelters, and checklist readiness milestones.
 - **Profile & Safety ID:** Blood group, emergency contact, readiness stats, and dark navy theme toggle.
 
@@ -47,7 +47,9 @@ app/src/main/java/com/needora/app/
     theme/ (Color.kt, Type.kt, Theme.kt)
     viewmodel/NeedoraViewModel.kt
     navigation/NeedoraNavGraph.kt
-    components/NeedoraComponents.kt
+    components/
+      NeedoraComponents.kt
+      SafetyIllustrations.kt
     screens/ (Splash, Onboarding, Auth, Home, ReliefBoard, Learn, Activities, Profile, DisasterCategoryDetail, Alerts, AlertDetail, Shelters, ShelterDetail, Help)
 app/src/test/java/com/needora/app/
   AuthValidatorTest.kt

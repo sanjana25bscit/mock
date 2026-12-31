@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.needora.app.model.DisasterCategoryInfo
+import com.needora.app.ui.components.SafetyGuideIllustration
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -164,6 +165,13 @@ fun DisasterCategoryDetailScreen(
                             text = category.overview,
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurface
+                        )
+
+                        SafetyGuideIllustration(
+                            illustrationKey = category.illustrationKey,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(148.dp)
                         )
                     }
                 }

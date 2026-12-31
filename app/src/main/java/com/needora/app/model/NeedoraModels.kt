@@ -98,7 +98,9 @@ data class PreparednessResource(
     val category: String,
     val readTime: String,
     val summary: String,
+    val preventionTips: List<String>,
     val steps: List<String>,
+    val illustrationKey: String,
     val icon: ImageVector,
     val accentColor: Color
 )
@@ -114,6 +116,7 @@ data class DisasterCategoryInfo(
     val afterSteps: List<String>,
     val essentials: List<String>,
     val helpline: String,
+    val illustrationKey: String,
     val icon: ImageVector,
     val accentColor: Color
 )

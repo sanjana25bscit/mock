@@ -60,6 +60,7 @@ import com.needora.app.model.RequestStatus
 import com.needora.app.ui.components.AlertCard
 import com.needora.app.ui.components.QuickActionTile
 import com.needora.app.ui.components.RequestStatusPill
+import com.needora.app.ui.components.SafetyGuideIllustration
 import com.needora.app.ui.components.SectionHeader
 import com.needora.app.ui.components.ShelterCard
 import com.needora.app.ui.theme.BlueBright
@@ -526,28 +527,49 @@ fun HomeScreen(
     selectedResource?.let { guide ->
         AlertDialog(
             onDismissRequest = { selectedResource = null },
-            icon = {
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(guide.accentColor.copy(alpha = 0.14f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = guide.icon,
-                        contentDescription = null,
-                        tint = guide.accentColor
-                    )
-                }
-            },
             title = { Text(guide.title) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SafetyGuideIllustration(
+                        illustrationKey = guide.illustrationKey,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(126.dp)
+                    )
                     Text(
                         text = guide.summary,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (guide.preventionTips.isNotEmpty()) {
+                        Text(
+                            text = "Simple prevention",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        guide.preventionTips.forEach { tip ->
+                            Row(
+                                verticalAlignment = Alignment.Top,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.CheckCircle,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = tip,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        }
+                    }
+                    Text(
+                        text = "Quick action steps",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     guide.steps.forEachIndexed { index, step ->
                         Row(
@@ -633,7 +655,7 @@ private fun PreparednessResourceCard(
 ) {
     Surface(
         modifier = Modifier
-            .width(210.dp)
+            .width(222.dp)
             .clip(RoundedCornerShape(18.dp))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(18.dp),
@@ -642,28 +664,26 @@ private fun PreparednessResourceCard(
         shadowElevation = 1.dp
     ) {
         Column(
-            modifier = Modifier.padding(14.dp),
+            modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+            SafetyGuideIllustration(
+                illustrationKey = resource.illustrationKey,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(94.dp)
+            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(38.dp)
-                        .clip(RoundedCornerShape(11.dp))
-                        .background(resource.accentColor.copy(alpha = 0.12f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = resource.icon,
-                        contentDescription = null,
-                        tint = resource.accentColor,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
+                Text(
+                    text = resource.category,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = resource.accentColor,
+                    fontWeight = FontWeight.SemiBold
+                )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Rounded.Schedule,
@@ -681,12 +701,6 @@ private fun PreparednessResourceCard(
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(
-                    text = resource.category,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = resource.accentColor,
-                    fontWeight = FontWeight.SemiBold
-                )
                 Text(
                     text = resource.title,
                     style = MaterialTheme.typography.titleSmall,

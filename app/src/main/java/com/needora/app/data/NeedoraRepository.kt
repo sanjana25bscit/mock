@@ -203,61 +203,120 @@ object NeedoraRepository {
     val preparednessResources: List<PreparednessResource> = listOf(
         PreparednessResource(
             id = "res_flood",
-            title = "Flood Evacuation Guide",
+            title = "Flood Prevention & Evacuation",
             category = "Flood Safety",
             readTime = "3 min",
-            summary = "Key steps to evacuate safely when river levels rise or flash flood alerts trigger.",
-            steps = listOf(
-                "Move immediately to higher floors or the nearest verified relief shelter.",
-                "Never walk, swim, or drive through moving floodwater.",
-                "Switch off the main electrical breaker if water enters your building.",
-                "Carry your waterproof ID pouch, drinking water, and charged phone."
+            summary = "Simple steps to protect your home and move safely when water levels rise.",
+            preventionTips = listOf(
+                "Keep street drains and roof gutters clear before heavy rains.",
+                "Store important papers, meds, and chargers in a waterproof bag."
             ),
+            steps = listOf(
+                "Move to higher floors or the nearest verified relief shelter early.",
+                "Never walk, swim, or drive through moving floodwater.",
+                "Switch off the main power breaker if water enters your home.",
+                "Boil or purify drinking water until authorities give the all-clear."
+            ),
+            illustrationKey = "flood",
             icon = Icons.Rounded.Flood,
             accentColor = Color(0xFF0284C7)
         ),
         PreparednessResource(
-            id = "res_firstaid",
-            title = "Basic First-Aid Protocol",
-            category = "Medical",
-            readTime = "4 min",
-            summary = "Essential actions while waiting for paramedics or emergency medical teams.",
-            steps = listOf(
-                "Check the area is safe before assisting anyone who is injured.",
-                "Apply clean, firm pressure to stop active bleeding.",
-                "Keep the person warm, calm, and seated or lying flat.",
-                "Call 108 or 112 immediately and share exact landmarks."
-            ),
-            icon = Icons.Rounded.MedicalServices,
-            accentColor = Color(0xFFDC2626)
-        ),
-        PreparednessResource(
             id = "res_quake",
-            title = "Earthquake Safety Steps",
+            title = "Earthquake Drop, Cover & Hold",
             category = "Tremor Guide",
             readTime = "2 min",
-            summary = "Quick muscle-memory guide for indoors and outdoors during shaking.",
-            steps = listOf(
-                "DROP to your hands and knees before the shaking knocks you down.",
-                "COVER your head and neck under a sturdy table away from glass.",
-                "HOLD ON until shaking stops completely, then evacuate via stairs."
+            summary = "Easy, life-saving habits to practice before and during sudden shaking.",
+            preventionTips = listOf(
+                "Anchor tall shelves, TVs, and water heaters securely to walls.",
+                "Keep a pair of sturdy shoes and a torch beside every bed."
             ),
+            steps = listOf(
+                "DROP down on your hands and knees before shaking pushes you.",
+                "COVER your head and neck under a sturdy table away from glass.",
+                "HOLD ON until shaking stops completely, then use stairs to exit."
+            ),
+            illustrationKey = "earthquake",
             icon = Icons.Rounded.HomeWork,
             accentColor = Color(0xFF1565C0)
         ),
         PreparednessResource(
-            id = "res_power",
-            title = "Outage & Power Safety",
-            category = "Utilities",
-            readTime = "2 min",
-            summary = "Stay safe and conserve battery life during extended storm outages.",
-            steps = listOf(
-                "Use LED flashlights instead of open candles near gas lines.",
-                "Unplug major appliances to protect against sudden power surges.",
-                "Enable battery-saver mode and keep phones reserved for alerts."
+            id = "res_cyclone",
+            title = "Cyclone & High-Wind Safety",
+            category = "Weather",
+            readTime = "3 min",
+            summary = "Prepare doors, water, and shelter ahead of strong winds and coastal storms.",
+            preventionTips = listOf(
+                "Trim weak tree branches and tie down loose balcony items.",
+                "Charge phones, power banks, and fill clean drinking water drums."
             ),
-            icon = Icons.Rounded.ElectricBolt,
-            accentColor = Color(0xFF2563EB)
+            steps = listOf(
+                "Stay indoors away from windows and glass doors during gusts.",
+                "Evacuate early if officials announce a storm surge warning.",
+                "Do not step outside during the brief calm 'eye' of the storm."
+            ),
+            illustrationKey = "cyclone",
+            icon = Icons.Rounded.Air,
+            accentColor = Color(0xFF0891B2)
+        ),
+        PreparednessResource(
+            id = "res_fire",
+            title = "Home Fire Prevention & Exit",
+            category = "Fire Safety",
+            readTime = "3 min",
+            summary = "Prevent electrical fires and escape toxic smoke quickly and calmly.",
+            preventionTips = listOf(
+                "Test smoke alarms monthly and avoid overloading power strips.",
+                "Keep a working extinguisher and clear hallway exits at home."
+            ),
+            steps = listOf(
+                "Alert everyone and head immediately for the nearest safe exit.",
+                "Crawl low under smoke where the air stays cooler and cleaner.",
+                "Touch closed doors lightly first; use another route if hot.",
+                "Call 101 only after reaching a safe outdoor spot."
+            ),
+            illustrationKey = "fire",
+            icon = Icons.Rounded.LocalFireDepartment,
+            accentColor = Color(0xFFDC2626)
+        ),
+        PreparednessResource(
+            id = "res_landslide",
+            title = "Landslide Warning & Escape",
+            category = "Terrain Safety",
+            readTime = "2 min",
+            summary = "Spot slope warning signs early and move quickly out of debris paths.",
+            preventionTips = listOf(
+                "Check walls and hillsides for new cracks after long rainfall.",
+                "Keep drainage channels on sloped land free from blockages."
+            ),
+            steps = listOf(
+                "Move sideways or uphill, away from the flowing path of mud/rocks.",
+                "Warn nearby homes downhill by phone or whistle right away.",
+                "Stay away from the slide zone until engineers inspect it."
+            ),
+            illustrationKey = "landslide",
+            icon = Icons.Rounded.Terrain,
+            accentColor = Color(0xFFD97706)
+        ),
+        PreparednessResource(
+            id = "res_firstaid",
+            title = "First-Aid & Outage Basics",
+            category = "Medical",
+            readTime = "4 min",
+            summary = "Simple emergency care and safe lighting while waiting for responders.",
+            preventionTips = listOf(
+                "Check bandages, antiseptic, and prescription expiry every 3 months.",
+                "Keep LED flashlights ready instead of open-flame candles."
+            ),
+            steps = listOf(
+                "Ensure the area is safe before helping an injured person.",
+                "Press a clean cloth firmly on bleeding cuts to slow blood loss.",
+                "Unplug sensitive appliances during storm power outages.",
+                "Call 108 or 112 and share clear nearby landmarks."
+            ),
+            illustrationKey = "firstaid",
+            icon = Icons.Rounded.MedicalServices,
+            accentColor = Color(0xFF1565C0)
         )
     )
 
@@ -286,6 +345,7 @@ object NeedoraRepository {
             ),
             essentials = listOf("Waterproof pouch", "Drinking water", "Flashlight", "Rubber boots", "Power bank"),
             helpline = "1077",
+            illustrationKey = "flood",
             icon = Icons.Rounded.Flood,
             accentColor = Color(0xFF0284C7)
         ),
@@ -313,6 +373,7 @@ object NeedoraRepository {
             ),
             essentials = listOf("Whistle", "First-aid kit", "Sturdy shoes", "Torch & batteries", "Copies of ID"),
             helpline = "112",
+            illustrationKey = "earthquake",
             icon = Icons.Rounded.HomeWork,
             accentColor = Color(0xFF1565C0)
         ),
@@ -340,6 +401,7 @@ object NeedoraRepository {
             ),
             essentials = listOf("Battery radio", "3-day water", "Dry rations", "Charged phone", "Rain gear"),
             helpline = "1077",
+            illustrationKey = "cyclone",
             icon = Icons.Rounded.Air,
             accentColor = Color(0xFF0891B2)
         ),
@@ -367,6 +429,7 @@ object NeedoraRepository {
             ),
             essentials = listOf("Fire extinguisher", "Smoke mask", "First-aid burn gel", "Emergency rope", "Flashlight"),
             helpline = "101",
+            illustrationKey = "fire",
             icon = Icons.Rounded.LocalFireDepartment,
             accentColor = Color(0xFFDC2626)
         ),
@@ -394,6 +457,7 @@ object NeedoraRepository {
             ),
             essentials = listOf("Whistle", "Helmet / cap", "Emergency cash", "Torch", "First-aid kit"),
             helpline = "1077",
+            illustrationKey = "landslide",
             icon = Icons.Rounded.Terrain,
             accentColor = Color(0xFFD97706)
         )
