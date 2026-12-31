@@ -69,21 +69,28 @@ enum class RequestStatus(val label: String) {
 }
 
 enum class RequestUrgency(val label: String, val weight: Int) {
-    CRITICAL("Critical", 3),
-    HIGH("High", 2),
-    STANDARD("Standard", 1)
+    CRITICAL("Critical", 4),
+    HIGH("High", 3),
+    MEDIUM("Medium", 2),
+    LOW("Low", 1)
 }
 
 enum class RequestImportance(val label: String, val weight: Int) {
-    LIFE_SAFETY("Life Safety", 3),
-    ESSENTIAL("Essential", 2),
+    LIFE_SAFETY("Life Safety", 4),
+    ESSENTIAL("Essential", 3),
+    IMPORTANT("Important", 2),
     SUPPORT("Support", 1)
 }
 
-enum class PriorityTier(val code: String, val title: String, val subtitle: String) {
-    P1("P1", "P1 · Immediate Action", "High urgency & life-safety importance"),
-    P2("P2", "P2 · Urgent Queue", "High urgency or essential medical/care need"),
-    P3("P3", "P3 · Scheduled Relief", "Standard food, shelter & support drops")
+enum class PriorityLevel(
+    val label: String,
+    val subtitle: String,
+    val segmentCount: Int
+) {
+    CRITICAL("Critical", "Immediate life-safety dispatch", 4),
+    HIGH("High", "Urgent medical, rescue, or family care", 3),
+    MEDIUM("Medium", "Essential shelter & supply coordination", 2),
+    LOW("Low", "Routine follow-up & non-urgent support", 1)
 }
 
 data class ReliefRequest(
@@ -101,25 +108,27 @@ data class ReliefRequest(
     val importance: RequestImportance = when (category) {
         ReliefCategory.RESCUE -> RequestImportance.LIFE_SAFETY
         ReliefCategory.MEDICAL -> RequestImportance.ESSENTIAL
-        else -> RequestImportance.SUPPORT
+        ReliefCategory.SHELTER, ReliefCategory.FOOD_WATER -> RequestImportance.IMPORTANT
+        ReliefCategory.POWER -> RequestImportance.SUPPORT
     }
 ) {
     val priorityScore: Int
         get() {
-            val base = (urgency.weight * 2) + (importance.weight * 2)
+            val base = urgency.weight + importance.weight // 2..8
             val groupBonus = when {
                 peopleCount >= 6 -> 2
                 peopleCount >= 3 -> 1
                 else -> 0
             }
-            return (base + groupBonus).coerceIn(1, 14)
+            return (base + groupBonus).coerceIn(1, 10)
         }
 
-    val priorityTier: PriorityTier
+    val priorityLevel: PriorityLevel
         get() = when {
-            urgency == RequestUrgency.CRITICAL || importance == RequestImportance.LIFE_SAFETY || priorityScore >= 11 -> PriorityTier.P1
-            urgency == RequestUrgency.HIGH || importance == RequestImportance.ESSENTIAL || priorityScore >= 7 -> PriorityTier.P2
-            else -> PriorityTier.P3
+            urgency == RequestUrgency.CRITICAL || importance == RequestImportance.LIFE_SAFETY || priorityScore >= 8 -> PriorityLevel.CRITICAL
+            priorityScore >= 6 -> PriorityLevel.HIGH
+            priorityScore >= 4 -> PriorityLevel.MEDIUM
+            else -> PriorityLevel.LOW
         }
 }
 

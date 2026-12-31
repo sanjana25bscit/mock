@@ -22,11 +22,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ViewList
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ArrowDownward
+import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.NightShelter
 import androidx.compose.material.icons.rounded.People
+import androidx.compose.material.icons.rounded.PriorityHigh
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.ViewAgenda
@@ -52,10 +56,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.needora.app.model.NeedoraUiState
-import com.needora.app.model.PriorityTier
+import com.needora.app.model.PriorityLevel
 import com.needora.app.model.ReliefCategory
 import com.needora.app.model.ReliefRequest
 import com.needora.app.model.RequestImportance
@@ -68,18 +73,29 @@ import com.needora.app.ui.theme.BlueDeep
 import com.needora.app.ui.theme.BlueMid
 import com.needora.app.ui.theme.BluePrimary
 import com.needora.app.ui.theme.StatusCritical
-import com.needora.app.ui.theme.StatusWarning
+import com.needora.app.ui.theme.StatusSafe
 
-private fun tierColor(tier: PriorityTier): Color = when (tier) {
-    PriorityTier.P1 -> StatusCritical
-    PriorityTier.P2 -> StatusWarning
-    PriorityTier.P3 -> BluePrimary
+private val HighOrange = Color(0xFFEA580C)
+
+private fun priorityColor(level: PriorityLevel): Color = when (level) {
+    PriorityLevel.CRITICAL -> StatusCritical
+    PriorityLevel.HIGH -> HighOrange
+    PriorityLevel.MEDIUM -> BluePrimary
+    PriorityLevel.LOW -> StatusSafe
+}
+
+private fun priorityIcon(level: PriorityLevel): ImageVector = when (level) {
+    PriorityLevel.CRITICAL -> Icons.Rounded.PriorityHigh
+    PriorityLevel.HIGH -> Icons.Rounded.ArrowUpward
+    PriorityLevel.MEDIUM -> Icons.Rounded.DragHandle
+    PriorityLevel.LOW -> Icons.Rounded.ArrowDownward
 }
 
 private fun urgencyColor(urgency: RequestUrgency): Color = when (urgency) {
     RequestUrgency.CRITICAL -> StatusCritical
-    RequestUrgency.HIGH -> StatusWarning
-    RequestUrgency.STANDARD -> BluePrimary
+    RequestUrgency.HIGH -> HighOrange
+    RequestUrgency.MEDIUM -> BluePrimary
+    RequestUrgency.LOW -> StatusSafe
 }
 
 @Composable
@@ -99,23 +115,19 @@ fun ReliefBoardScreen(
     modifier: Modifier = Modifier
 ) {
     var selectedStatus by remember { mutableStateOf<RequestStatus?>(null) }
-    var selectedTier by remember { mutableStateOf<PriorityTier?>(null) }
-    var groupByTier by remember { mutableStateOf(true) }
+    var selectedLevel by remember { mutableStateOf<PriorityLevel?>(null) }
+    var groupByLevel by remember { mutableStateOf(true) }
     var showNewDialog by remember(openRequestDialogInitially) { mutableStateOf(openRequestDialogInitially) }
     var editingPriorityRequest by remember { mutableStateOf<ReliefRequest?>(null) }
 
     val baseFiltered = uiState.requests
         .filter { selectedStatus == null || it.status == selectedStatus }
-        .filter { selectedTier == null || it.priorityTier == selectedTier }
+        .filter { selectedLevel == null || it.priorityLevel == selectedLevel }
         .sortedWith(
             compareByDescending<ReliefRequest> { it.priorityScore }
                 .thenByDescending { it.urgency.weight }
                 .thenByDescending { it.importance.weight }
         )
-
-    val p1Count = uiState.requests.count { it.priorityTier == PriorityTier.P1 && it.status != RequestStatus.RESOLVED }
-    val p2Count = uiState.requests.count { it.priorityTier == PriorityTier.P2 && it.status != RequestStatus.RESOLVED }
-    val p3Count = uiState.requests.count { it.priorityTier == PriorityTier.P3 && it.status != RequestStatus.RESOLVED }
 
     Column(modifier = modifier.fillMaxSize()) {
         LazyColumn(
@@ -137,7 +149,7 @@ fun ReliefBoardScreen(
                             color = MaterialTheme.colorScheme.onBackground
                         )
                         Text(
-                            text = "Ranked by urgency & importance",
+                            text = "Critical, High, Medium & Low classification",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -158,7 +170,7 @@ fun ReliefBoardScreen(
                 }
             }
 
-            // Blue & White Urgency x Importance Matrix Summary Card
+            // Blue & White 4-Level Priority Classification Card
             item {
                 Box(
                     modifier = Modifier
@@ -175,12 +187,12 @@ fun ReliefBoardScreen(
                         ) {
                             Column {
                                 Text(
-                                    text = "Priority Matrix Queue",
+                                    text = "Priority Classification",
                                     style = MaterialTheme.typography.titleMedium,
                                     color = Color.White
                                 )
                                 Text(
-                                    text = "Tap a tier to filter active requests",
+                                    text = "Tap any level to filter the queue",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = Color(0xFFDBEAFE)
                                 )
@@ -188,7 +200,7 @@ fun ReliefBoardScreen(
                             Surface(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(10.dp))
-                                    .clickable { groupByTier = !groupByTier },
+                                    .clickable { groupByLevel = !groupByLevel },
                                 shape = RoundedCornerShape(10.dp),
                                 color = Color.White.copy(alpha = 0.18f)
                             ) {
@@ -198,13 +210,13 @@ fun ReliefBoardScreen(
                                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                                 ) {
                                     Icon(
-                                        imageVector = if (groupByTier) Icons.Rounded.ViewAgenda else Icons.AutoMirrored.Rounded.ViewList,
+                                        imageVector = if (groupByLevel) Icons.Rounded.ViewAgenda else Icons.AutoMirrored.Rounded.ViewList,
                                         contentDescription = null,
                                         tint = Color.White,
                                         modifier = Modifier.size(15.dp)
                                     )
                                     Text(
-                                        text = if (groupByTier) "Grouped" else "Ranked",
+                                        text = if (groupByLevel) "Grouped" else "Ranked",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = Color.White
                                     )
@@ -214,41 +226,22 @@ fun ReliefBoardScreen(
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            TierSummaryTile(
-                                code = "P1",
-                                label = "Immediate",
-                                count = p1Count,
-                                accent = StatusCritical,
-                                selected = selectedTier == PriorityTier.P1,
-                                onClick = {
-                                    selectedTier = if (selectedTier == PriorityTier.P1) null else PriorityTier.P1
-                                },
-                                modifier = Modifier.weight(1f)
-                            )
-                            TierSummaryTile(
-                                code = "P2",
-                                label = "Urgent",
-                                count = p2Count,
-                                accent = StatusWarning,
-                                selected = selectedTier == PriorityTier.P2,
-                                onClick = {
-                                    selectedTier = if (selectedTier == PriorityTier.P2) null else PriorityTier.P2
-                                },
-                                modifier = Modifier.weight(1f)
-                            )
-                            TierSummaryTile(
-                                code = "P3",
-                                label = "Scheduled",
-                                count = p3Count,
-                                accent = BluePrimary,
-                                selected = selectedTier == PriorityTier.P3,
-                                onClick = {
-                                    selectedTier = if (selectedTier == PriorityTier.P3) null else PriorityTier.P3
-                                },
-                                modifier = Modifier.weight(1f)
-                            )
+                            PriorityLevel.entries.forEach { level ->
+                                val count = uiState.requests.count {
+                                    it.priorityLevel == level && it.status != RequestStatus.RESOLVED
+                                }
+                                PrioritySummaryTile(
+                                    level = level,
+                                    count = count,
+                                    selected = selectedLevel == level,
+                                    onClick = {
+                                        selectedLevel = if (selectedLevel == level) null else level
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
                         }
                     }
                 }
@@ -346,14 +339,14 @@ fun ReliefBoardScreen(
                         subtitle = "Clear filters or tap Request to add a new relief item."
                     )
                 }
-            } else if (groupByTier) {
-                PriorityTier.entries.forEach { tier ->
-                    val tierRequests = baseFiltered.filter { it.priorityTier == tier }
-                    if (tierRequests.isNotEmpty()) {
-                        item(key = "header_${tier.name}") {
-                            PriorityLaneHeader(tier = tier, count = tierRequests.size)
+            } else if (groupByLevel) {
+                PriorityLevel.entries.forEach { level ->
+                    val levelRequests = baseFiltered.filter { it.priorityLevel == level }
+                    if (levelRequests.isNotEmpty()) {
+                        item(key = "header_${level.name}") {
+                            PriorityLaneHeader(level = level, count = levelRequests.size)
                         }
-                        items(tierRequests, key = { it.id }) { request ->
+                        items(levelRequests, key = { it.id }) { request ->
                             PrioritizedRequestCard(
                                 request = request,
                                 onAdjustPriority = { editingPriorityRequest = request },
@@ -402,15 +395,14 @@ fun ReliefBoardScreen(
 }
 
 @Composable
-private fun TierSummaryTile(
-    code: String,
-    label: String,
+private fun PrioritySummaryTile(
+    level: PriorityLevel,
     count: Int,
-    accent: Color,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val accent = priorityColor(level)
     Surface(
         modifier = modifier
             .clip(RoundedCornerShape(14.dp))
@@ -418,23 +410,37 @@ private fun TierSummaryTile(
         shape = RoundedCornerShape(14.dp),
         color = if (selected) Color.White else Color.White.copy(alpha = 0.14f),
         border = BorderStroke(
-            width = if (selected) 1.5.dp else 1.dp,
+            width = if (selected) 1.6.dp else 1.dp,
             color = if (selected) accent else Color.White.copy(alpha = 0.28f)
         )
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+            verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
+            Box(
+                modifier = Modifier
+                    .size(24.dp)
+                    .clip(RoundedCornerShape(7.dp))
+                    .background(if (selected) accent.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.18f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = priorityIcon(level),
+                    contentDescription = level.label,
+                    tint = if (selected) accent else Color.White,
+                    modifier = Modifier.size(15.dp)
+                )
+            }
             Text(
                 text = count.toString(),
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = if (selected) accent else Color.White
             )
             Text(
-                text = "$code · $label",
+                text = level.label,
                 style = MaterialTheme.typography.labelSmall,
                 color = if (selected) MaterialTheme.colorScheme.onSurface else Color(0xFFEFF6FF),
                 maxLines = 1
@@ -444,8 +450,8 @@ private fun TierSummaryTile(
 }
 
 @Composable
-private fun PriorityLaneHeader(tier: PriorityTier, count: Int) {
-    val accent = tierColor(tier)
+private fun PriorityLaneHeader(level: PriorityLevel, count: Int) {
+    val accent = priorityColor(level)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -459,19 +465,27 @@ private fun PriorityLaneHeader(tier: PriorityTier, count: Int) {
         ) {
             Box(
                 modifier = Modifier
-                    .size(10.dp)
-                    .clip(RoundedCornerShape(3.dp))
-                    .background(accent)
-            )
+                    .size(28.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(accent.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = priorityIcon(level),
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
             Column {
                 Text(
-                    text = tier.title,
+                    text = "${level.label} Priority",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Text(
-                    text = tier.subtitle,
+                    text = level.subtitle,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -493,13 +507,35 @@ private fun PriorityLaneHeader(tier: PriorityTier, count: Int) {
 }
 
 @Composable
+private fun PriorityMeter(level: PriorityLevel) {
+    val activeColor = priorityColor(level)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        repeat(4) { index ->
+            Box(
+                modifier = Modifier
+                    .width(12.dp)
+                    .height(5.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(
+                        if (index < level.segmentCount) activeColor
+                        else MaterialTheme.colorScheme.surfaceVariant
+                    )
+            )
+        }
+    }
+}
+
+@Composable
 private fun PrioritizedRequestCard(
     request: ReliefRequest,
     onAdjustPriority: () -> Unit,
     onDispatch: () -> Unit,
     onResolve: () -> Unit
 ) {
-    val tColor = tierColor(request.priorityTier)
+    val pColor = priorityColor(request.priorityLevel)
     val uColor = urgencyColor(request.urgency)
 
     Card(
@@ -513,8 +549,8 @@ private fun PrioritizedRequestCard(
             Box(
                 modifier = Modifier
                     .width(5.dp)
-                    .height(178.dp)
-                    .background(tColor)
+                    .height(190.dp)
+                    .background(pColor)
             )
             Column(
                 modifier = Modifier
@@ -522,7 +558,7 @@ private fun PrioritizedRequestCard(
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                // Top Row: Tier + Priority Score + Status
+                // Top Row: Icon Priority Badge + 4-Bar Visual Meter + Status
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -530,32 +566,32 @@ private fun PrioritizedRequestCard(
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = tColor.copy(alpha = 0.14f)
+                            color = pColor.copy(alpha = 0.14f)
                         ) {
-                            Text(
-                                text = request.priorityTier.code,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = tColor,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                            )
+                            Row(
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    imageVector = priorityIcon(request.priorityLevel),
+                                    contentDescription = null,
+                                    tint = pColor,
+                                    modifier = Modifier.size(13.dp)
+                                )
+                                Text(
+                                    text = request.priorityLevel.label,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = pColor
+                                )
+                            }
                         }
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant
-                        ) {
-                            Text(
-                                text = "Score ${request.priorityScore}",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
-                            )
-                        }
+                        PriorityMeter(level = request.priorityLevel)
                     }
                     RequestStatusPill(status = request.status)
                 }
@@ -572,29 +608,47 @@ private fun PrioritizedRequestCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                // Urgency & Importance Matrix Pills
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Surface(
-                        shape = RoundedCornerShape(999.dp),
-                        color = uColor.copy(alpha = 0.11f)
-                    ) {
-                        Text(
-                            text = "Urgency: ${request.urgency.label}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = uColor,
-                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
-                        )
+                // Urgency, Importance & Score Pills
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    item {
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = uColor.copy(alpha = 0.11f)
+                        ) {
+                            Text(
+                                text = "Urgency: ${request.urgency.label}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = uColor,
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                            )
+                        }
                     }
-                    Surface(
-                        shape = RoundedCornerShape(999.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.8f)
-                    ) {
-                        Text(
-                            text = "Impact: ${request.importance.label}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
-                        )
+                    item {
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.8f)
+                        ) {
+                            Text(
+                                text = "Impact: ${request.importance.label}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                    item {
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant
+                        ) {
+                            Text(
+                                text = "Score ${request.priorityScore}/10",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                            )
+                        }
                     }
                 }
 
@@ -675,8 +729,8 @@ private fun PriorityAdjustDialog(
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Urgency (how soon)", style = MaterialTheme.typography.labelLarge)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        RequestUrgency.entries.forEach { level ->
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items(RequestUrgency.entries) { level ->
                             FilterChip(
                                 selected = urgency == level,
                                 onClick = { urgency = level },

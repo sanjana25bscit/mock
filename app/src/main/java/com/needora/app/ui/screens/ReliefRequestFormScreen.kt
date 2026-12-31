@@ -137,7 +137,8 @@ fun ReliefRequestFormScreen(
             when (initialCategory) {
                 ReliefCategory.RESCUE -> RequestUrgency.CRITICAL
                 ReliefCategory.MEDICAL -> RequestUrgency.HIGH
-                else -> RequestUrgency.STANDARD
+                ReliefCategory.SHELTER, ReliefCategory.FOOD_WATER -> RequestUrgency.MEDIUM
+                ReliefCategory.POWER -> RequestUrgency.LOW
             }
         )
     }
@@ -257,7 +258,8 @@ fun ReliefRequestFormScreen(
                                     urgency = when (option.category) {
                                         ReliefCategory.RESCUE -> RequestUrgency.CRITICAL
                                         ReliefCategory.MEDICAL -> RequestUrgency.HIGH
-                                        else -> RequestUrgency.STANDARD
+                                        ReliefCategory.SHELTER, ReliefCategory.FOOD_WATER -> RequestUrgency.MEDIUM
+                                        ReliefCategory.POWER -> RequestUrgency.LOW
                                     }
                                 },
                             shape = RoundedCornerShape(16.dp),
@@ -474,9 +476,10 @@ fun ReliefRequestFormScreen(
 
                         // Urgency Chips
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Urgency level *", style = MaterialTheme.typography.titleSmall)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                RequestUrgency.entries.forEach { level ->
+                            Text("Priority / Urgency level *", style = MaterialTheme.typography.titleSmall)
+                            androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                items(RequestUrgency.entries.size) { index ->
+                                    val level = RequestUrgency.entries[index]
                                     FilterChip(
                                         selected = urgency == level,
                                         onClick = { urgency = level },

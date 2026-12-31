@@ -2,7 +2,7 @@ package com.needora.app
 
 import com.needora.app.model.AlertSeverity
 import com.needora.app.model.ChecklistGroup
-import com.needora.app.model.PriorityTier
+import com.needora.app.model.PriorityLevel
 import com.needora.app.model.ReliefCategory
 import com.needora.app.model.RequestImportance
 import com.needora.app.model.RequestStatus
@@ -148,18 +148,9 @@ class NeedoraViewModelTest {
     }
 
     @Test
-    fun reliefPrioritization_ranksByUrgencyAndImportanceAndAllowsUpdates() {
+    fun reliefPrioritization_classifiesCriticalHighMediumAndLow() {
         val vm = NeedoraViewModel()
-        val low = vm.submitReliefRequest(
-            category = ReliefCategory.FOOD_WATER,
-            title = "Water refill",
-            location = "Block C",
-            notes = "Routine supply",
-            peopleCount = 1,
-            urgency = RequestUrgency.STANDARD,
-            importance = RequestImportance.SUPPORT
-        )
-        val high = vm.submitReliefRequest(
+        val critical = vm.submitReliefRequest(
             category = ReliefCategory.RESCUE,
             title = "Flood rescue needed",
             location = "Riverbank",
@@ -168,12 +159,44 @@ class NeedoraViewModelTest {
             urgency = RequestUrgency.CRITICAL,
             importance = RequestImportance.LIFE_SAFETY
         )
-        assertEquals(PriorityTier.P3, low.priorityTier)
-        assertEquals(PriorityTier.P1, high.priorityTier)
-        assertTrue(high.priorityScore > low.priorityScore)
+        val high = vm.submitReliefRequest(
+            category = ReliefCategory.MEDICAL,
+            title = "Urgent medical dressing",
+            location = "12th Main",
+            notes = "Bleeding cut",
+            peopleCount = 1,
+            urgency = RequestUrgency.HIGH,
+            importance = RequestImportance.ESSENTIAL
+        )
+        val medium = vm.submitReliefRequest(
+            category = ReliefCategory.FOOD_WATER,
+            title = "Drinking water kit",
+            location = "Block B",
+            notes = "10L needed",
+            peopleCount = 2,
+            urgency = RequestUrgency.MEDIUM,
+            importance = RequestImportance.IMPORTANT
+        )
+        val low = vm.submitReliefRequest(
+            category = ReliefCategory.POWER,
+            title = "Extra torch batteries",
+            location = "Lane 4",
+            notes = "Backup supply",
+            peopleCount = 1,
+            urgency = RequestUrgency.LOW,
+            importance = RequestImportance.SUPPORT
+        )
+
+        assertEquals(PriorityLevel.CRITICAL, critical.priorityLevel)
+        assertEquals(PriorityLevel.HIGH, high.priorityLevel)
+        assertEquals(PriorityLevel.MEDIUM, medium.priorityLevel)
+        assertEquals(PriorityLevel.LOW, low.priorityLevel)
+        assertTrue(critical.priorityScore > high.priorityScore)
+        assertTrue(high.priorityScore > medium.priorityScore)
+        assertTrue(medium.priorityScore > low.priorityScore)
 
         vm.updateRequestPriority(low.id, RequestUrgency.CRITICAL, RequestImportance.LIFE_SAFETY)
         val promoted = vm.uiState.value.requests.first { it.id == low.id }
-        assertEquals(PriorityTier.P1, promoted.priorityTier)
+        assertEquals(PriorityLevel.CRITICAL, promoted.priorityLevel)
     }
 }

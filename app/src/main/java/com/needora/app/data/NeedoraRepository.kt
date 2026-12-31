@@ -204,8 +204,8 @@ object NeedoraRepository {
             status = RequestStatus.DISPATCHED,
             requesterName = "Sanjana Nair",
             contactPhone = "+91 98765 43210",
-            urgency = RequestUrgency.STANDARD,
-            importance = RequestImportance.SUPPORT
+            urgency = RequestUrgency.MEDIUM,
+            importance = RequestImportance.IMPORTANT
         ),
         ReliefRequest(
             id = "REQ-2039",
@@ -219,7 +219,7 @@ object NeedoraRepository {
             requesterName = "Priya Shetty",
             contactPhone = "+91 97412 88310",
             urgency = RequestUrgency.HIGH,
-            importance = RequestImportance.ESSENTIAL
+            importance = RequestImportance.IMPORTANT
         ),
         ReliefRequest(
             id = "REQ-2034",
@@ -232,7 +232,21 @@ object NeedoraRepository {
             status = RequestStatus.RESOLVED,
             requesterName = "Vikram Rao",
             contactPhone = "+91 98860 33104",
-            urgency = RequestUrgency.STANDARD,
+            urgency = RequestUrgency.LOW,
+            importance = RequestImportance.SUPPORT
+        ),
+        ReliefRequest(
+            id = "REQ-2031",
+            category = ReliefCategory.FOOD_WATER,
+            title = "Extra batteries & dry snacks",
+            location = "Ulsoor Lakeview Road",
+            notes = "Non-urgent request for backup radio batteries.",
+            submittedAgo = "2 hrs ago",
+            peopleCount = 2,
+            status = RequestStatus.ACTIVE,
+            requesterName = "Karan Patel",
+            contactPhone = "+91 96112 77890",
+            urgency = RequestUrgency.LOW,
             importance = RequestImportance.SUPPORT
         )
     )
