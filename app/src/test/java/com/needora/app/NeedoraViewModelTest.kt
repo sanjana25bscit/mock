@@ -244,4 +244,29 @@ class NeedoraViewModelTest {
         vm.deleteReliefRequest(created.id)
         assertEquals(null, vm.getRequestById(created.id))
     }
+
+    @Test
+    fun searchAndFilter_filtersDisasterCategoriesAndReliefRequests() {
+        val vm = NeedoraViewModel()
+        val floods = vm.filterDisasterCategories(query = "flood")
+        assertEquals(listOf("Flood"), floods.map { it.name })
+
+        val criticalCats = vm.filterDisasterCategories(query = "", selectedRiskBadge = "Critical")
+        assertEquals(listOf("Fire"), criticalCats.map { it.name })
+
+        val criticalRequests = vm.filterReliefRequests(
+            query = "",
+            priorityLevel = PriorityLevel.CRITICAL
+        )
+        assertTrue(criticalRequests.isNotEmpty())
+        assertTrue(criticalRequests.all { it.priorityLevel == PriorityLevel.CRITICAL })
+
+        val insulin = vm.filterReliefRequests(
+            query = "insulin",
+            category = ReliefCategory.MEDICAL,
+            priorityLevel = PriorityLevel.HIGH
+        )
+        assertEquals(1, insulin.size)
+        assertEquals("REQ-2043", insulin.first().id)
+    }
 }

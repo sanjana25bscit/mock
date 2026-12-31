@@ -8,6 +8,7 @@ import com.needora.app.model.DisasterAlert
 import com.needora.app.model.DisasterCategoryInfo
 import com.needora.app.model.NeedoraUiState
 import com.needora.app.model.PreparednessItem
+import com.needora.app.model.PriorityLevel
 import com.needora.app.model.ReliefCategory
 import com.needora.app.model.ReliefRequest
 import com.needora.app.model.RequestImportance
@@ -54,6 +55,52 @@ class NeedoraViewModel : ViewModel() {
 
     fun getRequestById(requestId: String): ReliefRequest? =
         _uiState.value.requests.find { it.id == requestId }
+
+    fun filterDisasterCategories(
+        query: String,
+        selectedRiskBadge: String? = null
+    ): List<DisasterCategoryInfo> {
+        val q = query.trim().lowercase()
+        return _uiState.value.disasterCategories.filter { cat ->
+            val matchesRisk = selectedRiskBadge == null ||
+                cat.riskBadge.equals(selectedRiskBadge, ignoreCase = true)
+            val matchesQuery = q.isEmpty() ||
+                cat.name.lowercase().contains(q) ||
+                cat.tagline.lowercase().contains(q) ||
+                cat.overview.lowercase().contains(q) ||
+                cat.riskBadge.lowercase().contains(q) ||
+                cat.essentials.any { it.lowercase().contains(q) }
+            matchesRisk && matchesQuery
+        }
+    }
+
+    fun filterReliefRequests(
+        query: String,
+        status: RequestStatus? = null,
+        priorityLevel: PriorityLevel? = null,
+        category: ReliefCategory? = null
+    ): List<ReliefRequest> {
+        val q = query.trim().lowercase()
+        return _uiState.value.requests
+            .filter { status == null || it.status == status }
+            .filter { priorityLevel == null || it.priorityLevel == priorityLevel }
+            .filter { category == null || it.category == category }
+            .filter { req ->
+                q.isEmpty() ||
+                    req.title.lowercase().contains(q) ||
+                    req.id.lowercase().contains(q) ||
+                    req.location.lowercase().contains(q) ||
+                    req.notes.lowercase().contains(q) ||
+                    req.requesterName.lowercase().contains(q) ||
+                    req.category.label.lowercase().contains(q) ||
+                    req.priorityLevel.label.lowercase().contains(q)
+            }
+            .sortedWith(
+                compareByDescending<ReliefRequest> { it.priorityScore }
+                    .thenByDescending { it.urgency.weight }
+                    .thenByDescending { it.importance.weight }
+            )
+    }
 
     fun selectSeverityFilter(severity: AlertSeverity?) {
         _uiState.update { it.copy(selectedSeverityFilter = severity) }

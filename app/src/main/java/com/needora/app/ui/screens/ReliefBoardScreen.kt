@@ -69,6 +69,7 @@ import com.needora.app.model.RequestImportance
 import com.needora.app.model.RequestStatus
 import com.needora.app.model.RequestUrgency
 import com.needora.app.ui.components.EmptyStateCard
+import com.needora.app.ui.components.NeedoraSearchField
 import com.needora.app.ui.components.RequestStatusPill
 import com.needora.app.ui.theme.BlueBright
 import com.needora.app.ui.theme.BlueDeep
@@ -117,15 +118,34 @@ fun ReliefBoardScreen(
     onOpenHotlinesClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var searchQuery by remember { mutableStateOf("") }
     var selectedStatus by remember { mutableStateOf<RequestStatus?>(null) }
     var selectedLevel by remember { mutableStateOf<PriorityLevel?>(null) }
+    var selectedCategory by remember { mutableStateOf<ReliefCategory?>(null) }
     var groupByLevel by remember { mutableStateOf(true) }
     var showNewDialog by remember(openRequestDialogInitially) { mutableStateOf(openRequestDialogInitially) }
     var editingPriorityRequest by remember { mutableStateOf<ReliefRequest?>(null) }
 
+    val normalizedQuery = searchQuery.trim().lowercase()
+    val hasActiveFilter = searchQuery.isNotBlank() ||
+        selectedStatus != null ||
+        selectedLevel != null ||
+        selectedCategory != null
+
     val baseFiltered = uiState.requests
         .filter { selectedStatus == null || it.status == selectedStatus }
         .filter { selectedLevel == null || it.priorityLevel == selectedLevel }
+        .filter { selectedCategory == null || it.category == selectedCategory }
+        .filter { req ->
+            normalizedQuery.isEmpty() ||
+                req.title.lowercase().contains(normalizedQuery) ||
+                req.id.lowercase().contains(normalizedQuery) ||
+                req.location.lowercase().contains(normalizedQuery) ||
+                req.notes.lowercase().contains(normalizedQuery) ||
+                req.requesterName.lowercase().contains(normalizedQuery) ||
+                req.category.label.lowercase().contains(normalizedQuery) ||
+                req.priorityLevel.label.lowercase().contains(normalizedQuery)
+        }
         .sortedWith(
             compareByDescending<ReliefRequest> { it.priorityScore }
                 .thenByDescending { it.urgency.weight }
@@ -171,6 +191,15 @@ fun ReliefBoardScreen(
                         Text("Request")
                     }
                 }
+            }
+
+            // Search Bar
+            item {
+                NeedoraSearchField(
+                    query = searchQuery,
+                    onQueryChange = { searchQuery = it },
+                    placeholder = "Search title, REQ ID, location, requester..."
+                )
             }
 
             // Blue & White 4-Level Priority Classification Card
@@ -314,6 +343,50 @@ fun ReliefBoardScreen(
                 }
             }
 
+            // Priority Level Filter Chips
+            item {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    item {
+                        FilterChip(
+                            selected = selectedLevel == null,
+                            onClick = { selectedLevel = null },
+                            label = { Text("All Priorities") }
+                        )
+                    }
+                    items(PriorityLevel.entries) { level ->
+                        FilterChip(
+                            selected = selectedLevel == level,
+                            onClick = {
+                                selectedLevel = if (selectedLevel == level) null else level
+                            },
+                            label = { Text(level.label) }
+                        )
+                    }
+                }
+            }
+
+            // Relief Category Filter Chips
+            item {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    item {
+                        FilterChip(
+                            selected = selectedCategory == null,
+                            onClick = { selectedCategory = null },
+                            label = { Text("All Types") }
+                        )
+                    }
+                    items(ReliefCategory.entries) { cat ->
+                        FilterChip(
+                            selected = selectedCategory == cat,
+                            onClick = {
+                                selectedCategory = if (selectedCategory == cat) null else cat
+                            },
+                            label = { Text(cat.label) }
+                        )
+                    }
+                }
+            }
+
             // Status Filter Chips
             item {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -321,16 +394,45 @@ fun ReliefBoardScreen(
                         FilterChip(
                             selected = selectedStatus == null,
                             onClick = { selectedStatus = null },
-                            label = { Text("All (${uiState.requests.size})") }
+                            label = { Text("All Status (${uiState.requests.size})") }
                         )
                     }
                     items(RequestStatus.entries) { status ->
                         val count = uiState.requests.count { it.status == status }
                         FilterChip(
                             selected = selectedStatus == status,
-                            onClick = { selectedStatus = status },
+                            onClick = {
+                                selectedStatus = if (selectedStatus == status) null else status
+                            },
                             label = { Text("${status.label} ($count)") }
                         )
+                    }
+                }
+            }
+
+            // Matching Count & Clear Filters Bar
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "${baseFiltered.size} ${if (baseFiltered.size == 1) "request" else "requests"} matching",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (hasActiveFilter) {
+                        TextButton(
+                            onClick = {
+                                searchQuery = ""
+                                selectedStatus = null
+                                selectedLevel = null
+                                selectedCategory = null
+                            }
+                        ) {
+                            Text("Clear filters")
+                        }
                     }
                 }
             }

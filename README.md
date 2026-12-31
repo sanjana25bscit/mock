@@ -31,6 +31,7 @@ A modern native Android application built with **Kotlin**, **Jetpack Compose**, 
 - **Learn & Prepare:** Readiness score card, 6 **Illustrated Prevention & Safety Guides** (`SafetyIllustrations.kt`) with custom Compose vector artwork, plain-English prevention tips, numbered quick action steps, and an inline checklist preview.
 - **Interactive Emergency Checklist:** Dedicated screen (`ChecklistScreen.kt`) with animated circular completion ring, per-category progress bars (`Water & Food`, `First Aid & Meds`, `IDs & Contacts`, `Tools & Safety`), status/group filters, custom item add/delete, **Check all**, **Reset** dialog, and persistent storage (`ChecklistPreferences.kt`).
 - **Activities:** Chronological activity feed combining live disaster alerts, relief request updates, saved shelters, and checklist readiness milestones.
+- **Search & Multi-Filters:** Shared `NeedoraSearchField` and live filtering across **Disaster Categories** (`LearnScreen.kt` by keyword & risk badge), **Relief Requests & Priority Levels** (`ReliefBoardScreen.kt` by keyword/REQ ID/requester, priority level `Critical`/`High`/`Medium`/`Low`, request type, and status, with one-tap `Clear filters`), plus **Alerts** and **Shelters** search/filters.
 - **Profile & Safety ID:** Blood group, emergency contact, readiness stats, and dark navy theme toggle.
 
 ## Project Structure

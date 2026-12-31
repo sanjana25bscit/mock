@@ -48,6 +48,8 @@ import androidx.compose.ui.unit.dp
 import com.needora.app.model.DisasterCategoryInfo
 import com.needora.app.model.NeedoraUiState
 import com.needora.app.model.PreparednessResource
+import com.needora.app.ui.components.EmptyStateCard
+import com.needora.app.ui.components.NeedoraSearchField
 import com.needora.app.ui.components.SafetyGuideIllustration
 import com.needora.app.ui.components.SectionHeader
 import com.needora.app.ui.theme.BlueBright
@@ -65,12 +67,37 @@ fun LearnScreen(
     val categories = remember(uiState.preparednessResources) {
         uiState.preparednessResources.map { it.category }.distinct()
     }
+    val riskBadges = remember(uiState.disasterCategories) {
+        uiState.disasterCategories.map { it.riskBadge }.distinct()
+    }
+    var searchQuery by remember { mutableStateOf("") }
+    var selectedRiskBadge by remember { mutableStateOf<String?>(null) }
     var selectedCategory by remember { mutableStateOf<String?>(null) }
     var activeGuide by remember { mutableStateOf<PreparednessResource?>(null) }
 
-    val filteredResources = uiState.preparednessResources.filter {
-        selectedCategory == null || it.category == selectedCategory
+    val normalizedQuery = searchQuery.trim().lowercase()
+    val filteredDisasterCategories = uiState.disasterCategories.filter { cat ->
+        val matchesRisk = selectedRiskBadge == null || cat.riskBadge == selectedRiskBadge
+        val matchesQuery = normalizedQuery.isEmpty() ||
+            cat.name.lowercase().contains(normalizedQuery) ||
+            cat.tagline.lowercase().contains(normalizedQuery) ||
+            cat.overview.lowercase().contains(normalizedQuery) ||
+            cat.riskBadge.lowercase().contains(normalizedQuery) ||
+            cat.essentials.any { it.lowercase().contains(normalizedQuery) }
+        matchesRisk && matchesQuery
     }
+
+    val filteredResources = uiState.preparednessResources.filter { res ->
+        val matchesCat = selectedCategory == null || res.category == selectedCategory
+        val matchesQuery = normalizedQuery.isEmpty() ||
+            res.title.lowercase().contains(normalizedQuery) ||
+            res.category.lowercase().contains(normalizedQuery) ||
+            res.summary.lowercase().contains(normalizedQuery) ||
+            res.preventionTips.any { it.lowercase().contains(normalizedQuery) }
+        matchesCat && matchesQuery
+    }
+
+    val hasActiveFilter = searchQuery.isNotBlank() || selectedRiskBadge != null || selectedCategory != null
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -148,18 +175,64 @@ fun LearnScreen(
         }
 
         item {
-            SectionHeader(title = "Disaster categories")
-        }
-
-        items(uiState.disasterCategories, key = { it.id }) { category ->
-            DisasterCategoryRowCard(
-                category = category,
-                onClick = { onCategoryClick(category.id) }
+            NeedoraSearchField(
+                query = searchQuery,
+                onQueryChange = { searchQuery = it },
+                placeholder = "Search flood, earthquake, fire, guides..."
             )
         }
 
         item {
-            SectionHeader(title = "Safety guides")
+            SectionHeader(
+                title = "Disaster categories (${filteredDisasterCategories.size})",
+                actionLabel = if (hasActiveFilter) "Clear filters" else null,
+                onActionClick = {
+                    searchQuery = ""
+                    selectedRiskBadge = null
+                    selectedCategory = null
+                }
+            )
+        }
+
+        item {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item {
+                    FilterChip(
+                        selected = selectedRiskBadge == null,
+                        onClick = { selectedRiskBadge = null },
+                        label = { Text("All Hazards") }
+                    )
+                }
+                items(riskBadges) { badge ->
+                    FilterChip(
+                        selected = selectedRiskBadge == badge,
+                        onClick = {
+                            selectedRiskBadge = if (selectedRiskBadge == badge) null else badge
+                        },
+                        label = { Text(badge) }
+                    )
+                }
+            }
+        }
+
+        if (filteredDisasterCategories.isEmpty()) {
+            item {
+                EmptyStateCard(
+                    title = "No matching disaster categories",
+                    subtitle = "Try clearing your search or hazard filter."
+                )
+            }
+        } else {
+            items(filteredDisasterCategories, key = { it.id }) { category ->
+                DisasterCategoryRowCard(
+                    category = category,
+                    onClick = { onCategoryClick(category.id) }
+                )
+            }
+        }
+
+        item {
+            SectionHeader(title = "Safety guides (${filteredResources.size})")
         }
 
         item {
@@ -181,7 +254,15 @@ fun LearnScreen(
             }
         }
 
-        items(filteredResources, key = { it.id }) { resource ->
+        if (filteredResources.isEmpty()) {
+            item {
+                EmptyStateCard(
+                    title = "No matching safety guides",
+                    subtitle = "Try clearing your search or selecting another guide category."
+                )
+            }
+        } else {
+            items(filteredResources, key = { it.id }) { resource ->
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -236,6 +317,7 @@ fun LearnScreen(
                     }
                 }
             }
+        }
         }
 
         item {
